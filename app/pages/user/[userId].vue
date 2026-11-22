@@ -1,7 +1,7 @@
 <template lang="pug">
 .user-page(v-if="param" style="height: 85vh; height: 85dvh;")
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") アカウント詳細
+    p.ml-2(style="font-size: 1.3em") {{ $t('user.title') }}
     v-spacer
     v-btn(
       text
@@ -29,32 +29,32 @@
       .button(v-if="loading")
         v-btn.follow-button(
             loading
-          ) 友達申請
+          ) {{ $t('user.friendRequest') }}
       .button(v-if="!loading")
         v-btn.follow-button(
           v-if="myProfile.userId == param.userId && !myProfile.guest"
           @click="$router.push('/settings/profile')"
-        ) プロフィールを編集
+        ) {{ $t('user.editProfile') }}
         .follow-button-cover(
           v-else-if="myProfile.userId && !myProfile.guest"
           )
           v-btn.follow-button(
             v-if="userData && userData.friendStatus === 'friend'"
             disabled
-            ) 既に友達です！
+            ) {{ $t('user.alreadyFriend') }}
           v-btn.follow-button(
             v-else-if="userData && userData.friendStatus"
             disabled
-            ) 友達申請中
+            ) {{ $t('user.requesting') }}
           v-btn.follow-button(
             v-else
             @click="friendRequest(param.userId)"
             :loading="followLoadingNow"
-            ) 友達申請
+            ) {{ $t('user.friendRequest') }}
         v-btn.follow-button(
           v-else
           @click="$router.push('/login')"
-          ) ログインして友達申請
+          ) {{ $t('user.loginToRequest') }}
     .name-and-id.mx-2.mt-2
       .name.text-h5(v-if="!userData")
         ContentLoader.text-h5.loading-text(width="3em")
@@ -65,9 +65,9 @@
       .id.text-h7(v-else-if="userData && userData.status != 'ng'") @{{ userData.userId }}
       .id.text-h7(v-else) @unknown
     .message.mx-2.mb-4
-      .message-content(v-if="loading") データ取得中…
-      .message-content(v-else-if="userData && userData.status != 'ng'" v-html="userData.message ? userData.message : 'ステータスメッセージが設定されていません'")
-      .message-content(v-else) ユーザーが存在しません
+      .message-content(v-if="loading") {{ $t('user.loading') }}
+      .message-content(v-else-if="userData && userData.status != 'ng'" v-html="userData.message ? userData.message : $t('user.noMessage')")
+      .message-content(v-else) {{ $t('user.notExist') }}
     //-.createdat.mx-2(v-show="!loading")
       p(
         v-if="userData && userData.status != 'ng'"
@@ -128,25 +128,25 @@
       p.ma-2(
         style="font-size: 1.5em;"
         v-show="!noAccountExist"
-      ) このプロフィールを共有
+      ) {{ $t('user.shareProfile') }}
       p.ma-2(
         style="font-size: 1.5em;"
         v-show="noAccountExist"
-      ) ユーザーが存在しません
+      ) {{ $t('user.notExist') }}
       v-btn.ma-2(
         @click="copy(this.myLink)"
         append-icon="mdi-share-variant"
         style="background-color: rgb(var(--v-theme-primary)); color: white; border-radius: 8px;"
         size="large"
         v-show="!noAccountExist"
-      ) シェア
+      ) {{ $t('user.share') }}
       v-btn.ma-2(
         @click="$router.push('/')"
         append-icon="mdi-home-outline"
         style="background-color: rgb(var(--v-theme-primary)); color: white; border-radius: 8px;"
         size="large"
         v-show="noAccountExist"
-      ) トップへ戻る
+      ) {{ $t('user.backToTop') }}
       canvas#qr-canvas.ma-2(
         v-show="!qrLoading && myProfile.userId == param.userId"
         style="border-radius: 10%; max-width: 20em; max-height: 20em;"
@@ -162,38 +162,38 @@
           )
         p.my-4(
           style="color: black;"
-        ) QRコード読み込み中…
+        ) {{ $t('user.qrLoading') }}
       .my-16.text-h4(
         v-show="myProfile.userId != param.userId"
         style="text-align: center;"
-      ) 友達を増やそう！
+      ) {{ $t('user.makeFriends') }}
 v-dialog(
   v-model="isInvalid"
   style="max-width: 500px;"
   persistent
   )
   v-card
-    v-card-title 閲覧不可
-    v-card-text このユーザーのプロフィールは、ログインしたユーザーのみ閲覧可能です。
+    v-card-title {{ $t('user.restricted') }}
+    v-card-text {{ $t('user.restrictedText') }}
     v-card-actions
       v-spacer
-      v-btn(@click="$router.back()" prepend-icon="mdi-arrow-left") 戻る
+      v-btn(@click="$router.back()" prepend-icon="mdi-arrow-left") {{ $t('user.back') }}
       v-btn(
         @click="a('/login')"
         prepend-icon="mdi-login"
         style="background-color: var(--accent-color); color: white;"
-        ) ログイン
+        ) {{ $t('user.login') }}
 v-dialog(v-model="shareMyLinkDialog")
   v-card(width="85vw")
-    v-card-title このプロフィールを共有
+    v-card-title {{ $t('user.shareProfile') }}
     v-card-text
-      p.mb-4 以下のURLをコピーして、共有してください
+      p.mb-4 {{ $t('user.copyAndShare') }}
       v-btn.mb-4(
         @click="copy(this.myLink)"
         append-icon="mdi-share-variant"
         style="color: white;"
         color="var(--accent-color)"
-      ) 共有
+      ) {{ $t('user.shareBtn') }}
       pre.pa-4(
         style="border-radius: var(--border-radius);"
       ) {{ myLink }}
@@ -204,10 +204,10 @@ v-dialog(v-model="shareMyLinkDialog")
         append-icon="mdi-check"
         style="color: white;"
         color="var(--accent-color)"
-      ) 閉じる
+      ) {{ $t('common.close') }}
 v-dialog(v-model="followDialogMessage")
   v-card
-    v-card-title 友達申請
+    v-card-title {{ $t('user.friendRequest') }}
     v-card-text
       p {{ followDialogMessage }}
     v-card-actions
@@ -215,7 +215,7 @@ v-dialog(v-model="followDialogMessage")
       v-btn(
         @click="followDialogMessage = null"
         style="background-color: rgb(var(--v-theme-primary));"
-      ) 閉じる
+      ) {{ $t('common.close') }}
 </template>
 
 <script lang="ts">
@@ -259,11 +259,11 @@ export default {
   },
   setup() {
     //サーバーサイドで仮のタイトルを設定、mountedで言語ごとに再設定する
-    Setup.setTitle('開発者プロフィール')
-    Setup.setDescription('開発者のプロフィールを確認しましょう')
+    Setup.setTitle('user.seoTitle')
+    Setup.setDescription('user.description')
   },
   async mounted() {
-    this.setTitle('開発者プロフィール')
+    this.setTitle('user.seoTitle')
     this.loading = true
     this.qrLoading = true
 
@@ -374,16 +374,15 @@ export default {
         switch (res.body.status) {
           case 'request':
           case 'ok': {
-            this.followDialogMessage =
-              '友達申請が完了しました！相手の承認をお待ちください'
+            this.followDialogMessage = this.$t('user.requestDone')
             break
           }
           case 'cannot': {
-            this.followDialogMessage = '既に友達申請済みです！'
+            this.followDialogMessage = this.$t('user.requestAlready')
             break
           }
           default: {
-            this.followDialogMessage = '友達申請ができませんでした！'
+            this.followDialogMessage = this.$t('user.requestFailed')
           }
         }
       } catch {}
@@ -396,7 +395,7 @@ export default {
       //   string: content,
       // })
       await Share.share({
-        title: 'エノキ電気 公式ホームページ',
+        title: this.$t('user.shareTitle'),
         url: content,
       })
     },

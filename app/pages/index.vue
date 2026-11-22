@@ -8,7 +8,7 @@
           h1.text-h6.font-weight-bold
             span
               v-icon(icon="mdi-playlist-music" color="primary")
-            span.text-subtitle-1.font-weight-bold マイプレイリスト ({{ stationsStore.playlist.length }})
+            span.text-subtitle-1.font-weight-bold {{ $t('home.myPlaylistCount', { count: stationsStore.playlist.length }) }}
 
   //- メインコンテンツ
   .home-content.px-4.pb-16
@@ -29,7 +29,7 @@
             rounded="pill"
             prepend-icon="mdi-swap-vertical"
             @click="$router.push('/playlist/edit')"
-          ) 順番変更
+          ) {{ $t('home.reorder') }}
           //- グリッド / リスト切り替え
           v-btn-toggle(
             v-if="stationsStore.playlist.length > 0"
@@ -41,8 +41,8 @@
             color="primary"
             divided
           )
-            v-btn(value="grid" icon="mdi-view-grid" size="x-small" title="グリッド表示" aria-label="グリッド表示")
-            v-btn(value="list" icon="mdi-view-list" size="x-small" title="リスト表示" aria-label="リスト表示")
+            v-btn(value="grid" icon="mdi-view-grid" size="x-small" :title="$t('home.gridView')" :aria-label="$t('home.gridView')")
+            v-btn(value="list" icon="mdi-view-list" size="x-small" :title="$t('home.listView')" :aria-label="$t('home.listView')")
           v-btn(
             v-if="stationsStore.playlist.length > 0"
             variant="text"
@@ -50,7 +50,7 @@
             size="small"
             prepend-icon="mdi-refresh"
             @click="refreshPlaylist"
-          ) 更新
+          ) {{ $t('home.refresh') }}
 
       //- プレイリスト一覧（グリッド表示: おすすめページに合わせて cols="6" sm="4" md="2"）
       v-row.mt-1(
@@ -106,13 +106,13 @@
             //- アルバムアートの下: 曲名・アーティスト・チャンネル情報
             .channel-meta-box.pa-3
               //- 1. 曲名（最も大きく太字で表示）
-              .song-title.font-weight-bold.text-truncate(title="曲名")
+              .song-title.font-weight-bold.text-truncate(:title="$t('home.songTitle')")
                 | {{ item.station.name }}
 
               //- 2. アーティスト名（その下に表示）
-              .song-artist.text-caption.text-medium-emphasis.text-truncate.mt-1(title="アーティスト")
+              .song-artist.text-caption.text-medium-emphasis.text-truncate.mt-1(:title="$t('home.artist')")
                 v-icon.mr-1(size="12") mdi-radio-tower
-                | {{ item.nowPlaying?.now_playing?.song?.artist ? `${item.nowPlaying?.now_playing?.song?.artist} - ` : '' }} {{ item.nowPlaying?.now_playing?.song?.title || '配信中' }}
+                | {{ item.nowPlaying?.now_playing?.song?.artist ? `${item.nowPlaying?.now_playing?.song?.artist} - ` : '' }} {{ item.nowPlaying?.now_playing?.song?.title || $t('home.onAir') }}
 
       //- プレイリスト一覧（リスト表示）
       .playlist-list-wrap.mt-1(
@@ -157,12 +157,12 @@
                 //- LIVE ステータスインジケータードット
                 span.list-status-dot(:class="item.nowPlaying?.is_online !== false ? 'online' : 'offline'" :title="item.nowPlaying?.is_online !== false ? 'LIVE' : 'OFFLINE'")
                 //- 曲名
-                .song-title.font-weight-bold.text-truncate(title="曲名")
+                .song-title.font-weight-bold.text-truncate(:title="$t('home.songTitle')")
                   | {{ item.station.name }}
 
               //- アーティスト名
-              .song-artist.text-caption.text-medium-emphasis.text-truncate.mt-1(title="アーティスト")
-                | {{ item.nowPlaying?.now_playing?.song?.artist ? `${item.nowPlaying?.now_playing?.song?.artist} - ` : '' }}{{ item.nowPlaying?.now_playing?.song?.title || '配信中' }}
+              .song-artist.text-caption.text-medium-emphasis.text-truncate.mt-1(:title="$t('home.artist')")
+                | {{ item.nowPlaying?.now_playing?.song?.artist ? `${item.nowPlaying?.now_playing?.song?.artist} - ` : '' }}{{ item.nowPlaying?.now_playing?.song?.title || $t('home.onAir') }}
 
               //- チャンネル名 & ドメイン & リスナー
               .d-flex.align-center.gap-2.mt-1.flex-wrap
@@ -181,7 +181,7 @@
                 variant="text"
                 size="default"
                 density="comfortable"
-                :title="isCurrentlyPlaying(item) && playerStore.isPlaying ? '一時停止' : '再生'"
+                :title="isCurrentlyPlaying(item) && playerStore.isPlaying ? $t('home.pause') : $t('home.play')"
                 @click.stop="togglePlayItem(item)"
               )
 
@@ -193,9 +193,9 @@
       )
         v-avatar(size="64" color="primary" variant="tonal" class="mb-3")
           v-icon(size="36") mdi-playlist-plus
-        h3.text-h6.font-weight-bold プレイリストが空です
+        h3.text-h6.font-weight-bold {{ $t('home.emptyTitle') }}
         p.text-body-2.text-medium-emphasis.mt-2(style="max-width: 380px; margin: 0 auto;")
-          | 好きなAzuraCastサーバーのドメインを追加するか、「おすすめ」からチャンネルを追加して、あなただけのラジオプレイリストを作成しましょう！
+          | {{ $t('home.emptyText') }}
 
         .d-flex.justify-center.gap-3.mt-6
           v-btn(
@@ -204,21 +204,21 @@
             prepend-icon="mdi-plus"
             elevation="2"
             @click="openAddDomainDialog"
-          ) ドメインを追加
+          ) {{ $t('home.addDomain') }}
           v-btn(
             color="secondary"
             variant="tonal"
             rounded="pill"
             prepend-icon="mdi-compass"
             @click="$router.push('/explore')"
-          ) おすすめを探す
+          ) {{ $t('home.findRecommended') }}
 
       //- 初期化中フォールバック
       template(#fallback)
         .d-flex.align-center.justify-space-between.mt-2.mb-3
           .d-flex.align-center.gap-2
             v-icon(icon="mdi-playlist-music" color="primary")
-            h2.text-subtitle-1.font-weight-bold マイプレイリスト
+            h2.text-subtitle-1.font-weight-bold {{ $t('home.myPlaylist') }}
         v-row.mt-1
           v-col(cols="6" sm="4" md="2" v-for="i in 4" :key="i")
             v-skeleton-loader(type="card-avatar, text, text")
@@ -228,8 +228,8 @@
     icon
     elevation="6"
     :class="{ 'has-mini-player': playerStore.hasCurrentChannel, 'android-15': settingsStore.hidden?.isAndroid15OrHigher }"
-    title="チャンネル・ドメインを追加"
-    aria-label="チャンネル・ドメインを追加"
+    :title="$t('home.addChannelDomain')"
+    :aria-label="$t('home.addChannelDomain')"
     @click="openAddDomainDialog"
     style="background: rgba(var(--v-theme-primary), 0.5);"
   )
@@ -244,7 +244,7 @@
       v-card-title.d-flex.align-center.justify-space-between.pa-0.mb-2
         .d-flex.align-center.gap-2
           v-icon(color="primary" icon="mdi-server-plus")
-          span.font-weight-bold チャンネル・ドメイン追加
+          span.font-weight-bold {{ $t('home.dialogTitle') }}
         v-btn(
           icon="mdi-close"
           variant="text"
@@ -254,12 +254,12 @@
 
       v-card-text.pa-0.my-2
         p.text-body-2.text-medium-emphasis.mb-3
-          | 好きなAzuraCastサーバーのドメインまたはURLを入力してください。
+          | {{ $t('home.dialogText') }}
 
         v-text-field(
           v-model="inputDomain"
-          label="AzuraCast ドメイン / URL *"
-          placeholder="例: radio.example.com または https://..."
+          :label="$t('home.domainLabel')"
+          :placeholder="$t('home.domainPlaceholder')"
           variant="outlined"
           density="comfortable"
           rounded="lg"
@@ -270,13 +270,13 @@
 
         v-text-field.mt-1(
           v-model="inputSlug"
-          label="チャンネルスラッグ（オプション）"
-          placeholder="例: secret-radio, lofi など"
+          :label="$t('home.slugLabel')"
+          :placeholder="$t('home.slugPlaceholder')"
           variant="outlined"
           density="comfortable"
           rounded="lg"
           prepend-inner-icon="mdi-radio-tower"
-          hint="未入力の場合はサーバー内の全ステーションを一括取得します"
+          :hint="$t('home.slugHint')"
           persistent-hint
           @keyup.enter="submitAddDomain"
         )
@@ -290,12 +290,12 @@
           icon="mdi-information-outline"
         )
           .text-caption
-            span.font-weight-bold.d-block.mb-1 非公開・限定チャンネルの追加について
-            | サーバー全体の公開一覧には表示されない非公開配信・限定チャンネルを登録したい場合は、上記にチャンネルスラッグを入力してください。指定したスラッグのチャンネルのみを直接検索してプレイリストに追加します。
+            span.font-weight-bold.d-block.mb-1 {{ $t('home.privateTitle') }}
+            | {{ $t('home.privateText') }}
 
         //- 入力例
         .examples.mt-3
-          .text-caption.text-disabled おすすめサーバー例:
+          .text-caption.text-disabled {{ $t('home.exampleServers') }}
           .d-flex.flex-wrap.gap-1.mt-1
             v-chip(
               size="x-small"
@@ -312,7 +312,7 @@
         v-btn(
           variant="text"
           @click="addDomainDialog = false"
-        ) キャンセル
+        ) {{ $t('common.cancel') }}
         v-btn(
           color="primary"
           variant="flat"
@@ -320,7 +320,7 @@
           prepend-icon="mdi-check"
           :loading="stationsStore.isLoadingCustom"
           @click="submitAddDomain"
-        ) 追加する
+        ) {{ $t('home.add') }}
 </template>
 
 <script setup lang="ts">
@@ -335,6 +335,7 @@ import { getChannelArtUrl } from '@/utils/azuracast'
 import AppPromotionBanner from '@/components/common/AppPromotionBanner.vue'
 
 const router = useRouter()
+const { t } = useI18n()
 const stationsStore = useStationsStore()
 const playerStore = usePlayerStore()
 const settingsStore = useSettingsStore()
@@ -401,7 +402,7 @@ function openAddDomainDialog() {
 
 async function submitAddDomain() {
   if (!inputDomain.value.trim()) {
-    domainError.value = 'ドメインを入力してください'
+    domainError.value = t('home.enterDomain')
     return
   }
 
@@ -420,15 +421,15 @@ async function submitAddDomain() {
 }
 
 async function confirmRemoveDomain(domain: string) {
-  if (confirm(`${domain} と関連チャンネルをプレイリストから削除しますか？`)) {
+  if (confirm(t('home.confirmRemove', { domain }))) {
     stationsStore.removeCustomDomain(domain)
-    await Toast.show({ text: `${domain} を削除しました` })
+    await Toast.show({ text: t('home.removed', { domain }) })
   }
 }
 
 async function refreshPlaylist() {
   await stationsStore.refreshPlaylistNowPlaying()
-  await Toast.show({ text: 'プレイリストの情報を更新しました' })
+  await Toast.show({ text: t('home.refreshed') })
 }
 
 function getDomainLabel(domain: string): string {
@@ -456,8 +457,8 @@ async function toggleFavorite(item: ChannelItem) {
   stationsStore.toggleFavorite(item.id)
   await Toast.show({
     text: willBeFav
-      ? `${item.station.name} をお気に入りに追加しました`
-      : `${item.station.name} をお気に入りから解除しました`,
+      ? t('player.favAdded', { name: item.station.name })
+      : t('player.favRemoved', { name: item.station.name }),
   })
 }
 

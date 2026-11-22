@@ -4,19 +4,19 @@ v-card(
   :class="settings.hidden.isAndroid15OrHigher ? 'top-android-15-or-higher' : ''"
   )
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") プロフィール編集
+    p.ml-2(style="font-size: 1.3em") {{ $t('profileEdit.title') }}
     v-spacer
     v-btn(
       text
       @click="cancelDialog = true"
       append-icon="mdi-close"
-    ) キャンセル
+    ) {{ $t('common.cancel') }}
     v-btn(
       text
       @click="save()"
       append-icon="mdi-content-save"
       style="background-color: rgb(var(--v-theme-primary)); color: white;"
-      ) 保存
+      ) {{ $t('common.save') }}
   v-card-text(style="height: inherit; overflow-y: auto;")
     .imgs
       .cover
@@ -60,13 +60,13 @@ v-card(
       )
       v-text-field(
         name="name"
-        label="ニックネーム"
-        placeholder="名前を入力してください"
+        :label="$t('profileEdit.nickname')"
+        :placeholder="$t('profileEdit.nicknamePlaceholder')"
         v-model="myProfile.name"
       )
       v-textarea(
-        label="自己紹介"
-        placeholder="趣味は色々です"
+        :label="$t('profileEdit.bio')"
+        :placeholder="$t('profileEdit.bioPlaceholder')"
         clearable
         auto-grow
         v-model="myProfile.message"
@@ -74,17 +74,17 @@ v-card(
       .my-16
       p(
         v-show="settings.developerOptions.enabled"
-      ) 開発者オプション
+      ) {{ $t('profileEdit.developer') }}
       v-text-field(
         name="icon"
-        label="アイコンのURL"
+        :label="$t('profileEdit.iconUrl')"
         placeholder="https://icon.com/icon.png"
         v-model="myProfile.icon"
         v-show="settings.developerOptions.enabled"
       )
       v-text-field(
         name="coverImg"
-        label="カバー画像のURL"
+        :label="$t('profileEdit.coverUrl')"
         placeholder="https://cover.com/cover.png"
         v-model="myProfile.coverImg"
         v-show="settings.developerOptions.enabled"
@@ -94,15 +94,15 @@ v-dialog(
   persistent
 )
   v-card
-    v-card-title キャンセル
-    v-card-text 変更は保存されません。キャンセルしますか？
+    v-card-title {{ $t('profileEdit.cancelTitle') }}
+    v-card-text {{ $t('profileEdit.cancelText') }}
     v-card-actions
       v-btn(
         @click="cancelDialog = false"
-      ) いいえ
+      ) {{ $t('profileEdit.no') }}
       v-btn(
         @click="cancel()"
-      ) はい（キャンセル）
+      ) {{ $t('profileEdit.yesCancel') }}
 v-dialog(
   v-model="saveDialog"
   persistent
@@ -111,7 +111,7 @@ v-dialog(
     width="400"
   )
     v-card-text
-      v-card-title 保存中
+      v-card-title {{ $t('profileEdit.saving') }}
       v-progress-linear(
         indeterminate
       )
@@ -138,11 +138,11 @@ export default {
   },
   setup() {
     //サーバーサイドで仮のタイトルを設定、mountedで言語ごとに再設定する
-    Setup.setTitle('プロフィール編集')
-    Setup.setDescription('プロフィール編集ページです')
+    Setup.setTitle('profileEdit.title')
+    Setup.setDescription('profileEdit.description')
   },
   async mounted() {
-    this.setTitle('プロフィール編集')
+    this.setTitle('profileEdit.title')
     App.addListener('backButton', () => {
       this.cancelDialog = this.cancelDialog ? false : true
     })
@@ -206,10 +206,10 @@ export default {
         width: 1600,
         height: 1600,
         source: CameraSource.Photos,
-        promptLabelHeader: '写真を使う',
-        promptLabelCancel: 'キャンセル',
-        promptLabelPhoto: 'アルバムから選択',
-        promptLabelPicture: '撮影',
+        promptLabelHeader: this.$t('profileEdit.usePhoto'),
+        promptLabelCancel: this.$t('common.cancel'),
+        promptLabelPhoto: this.$t('profileEdit.fromAlbum'),
+        promptLabelPicture: this.$t('profileEdit.takePhoto'),
       })
       const base64 = image.dataUrl
       if (this.myProfile) {
@@ -230,10 +230,10 @@ export default {
         width: 1600,
         height: 1600,
         source: CameraSource.Photos,
-        promptLabelHeader: '写真を使う',
-        promptLabelCancel: 'キャンセル',
-        promptLabelPhoto: 'アルバムから選択',
-        promptLabelPicture: '撮影',
+        promptLabelHeader: this.$t('profileEdit.usePhoto'),
+        promptLabelCancel: this.$t('common.cancel'),
+        promptLabelPhoto: this.$t('profileEdit.fromAlbum'),
+        promptLabelPicture: this.$t('profileEdit.takePhoto'),
       })
       const base64 = image.dataUrl
       if (this.myProfile) {

@@ -7,6 +7,7 @@ import {
   fixArtUrl,
   getChannelArtUrl,
 } from '@/utils/azuracast'
+import { tr } from '@/utils/i18n'
 import {
   CastifyPlayer,
   isNativePlayerAvailable,
@@ -31,8 +32,7 @@ function useNativePlayer(): boolean {
   return isNativePlayerAvailable()
 }
 
-const STREAM_ERROR_MESSAGE =
-  'ストリームの再生に失敗しました。一時的にオフラインの可能性があります。'
+const STREAM_ERROR_MESSAGE = 'playerStore.streamError'
 
 function getAudio(): HTMLAudioElement | null {
   if (typeof window === 'undefined') return null
@@ -86,7 +86,7 @@ export const usePlayerStore = defineStore('player', {
         state.nowPlayingDetail?.now_playing?.song?.title ||
         state.currentChannel?.nowPlaying?.now_playing?.song?.title ||
         state.currentChannel?.station?.name ||
-        '放送局未選択'
+        tr('playerStore.noStation')
       )
     },
 
@@ -186,7 +186,7 @@ export const usePlayerStore = defineStore('player', {
       this.isPlaying = !!state.isPlaying
       this.isLoading = !!state.isLoading && !state.isPlaying
       if (state.errorCode) {
-        this.error = STREAM_ERROR_MESSAGE
+        this.error = tr(STREAM_ERROR_MESSAGE)
         this.isLoading = false
       } else if (state.isPlaying) {
         this.error = null
@@ -271,7 +271,7 @@ export const usePlayerStore = defineStore('player', {
         console.error('オーディオ再生エラー:', e)
         this.isPlaying = false
         this.isLoading = false
-        this.error = STREAM_ERROR_MESSAGE
+        this.error = tr(STREAM_ERROR_MESSAGE)
         this.updateMediaSessionPlaybackState('none')
       }
 
@@ -340,7 +340,7 @@ export const usePlayerStore = defineStore('player', {
           pendingNativeChannelId = null
           this.isPlaying = false
           this.isLoading = false
-          this.error = 'ストリームの再生を開始できませんでした'
+          this.error = tr('playerStore.startFailed')
         }
         this.startElapsedTimer()
         await this.refreshNowPlayingDetail()
@@ -366,7 +366,7 @@ export const usePlayerStore = defineStore('player', {
         console.error('Play failed:', err)
         this.isPlaying = false
         this.isLoading = false
-        this.error = 'ストリームの再生を開始できませんでした'
+        this.error = tr('playerStore.startFailed')
       }
 
       // リアルタイム詳細情報の取得 & MediaSession 設定
@@ -433,7 +433,7 @@ export const usePlayerStore = defineStore('player', {
           console.error('Native resume failed:', err)
           this.isLoading = false
           this.isPlaying = false
-          this.error = '再開に失敗しました'
+          this.error = tr('playerStore.resumeFailed')
         }
         return
       }
@@ -458,7 +458,7 @@ export const usePlayerStore = defineStore('player', {
         console.error('Resume failed:', err)
         this.isLoading = false
         this.isPlaying = false
-        this.error = '再開に失敗しました'
+        this.error = tr('playerStore.resumeFailed')
       }
     },
 

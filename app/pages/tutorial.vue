@@ -10,7 +10,7 @@
         variant="text"
         density="comfortable"
         @click="handleBackOrPrev"
-        title="戻る"
+        :title="$t('tutorial.back')"
       )
       .header-step-indicator
         span.font-weight-bold {{ currentPage + 1 }}
@@ -27,14 +27,14 @@
         color="medium-emphasis"
         rounded="pill"
         @click="finishTutorial"
-      ) スキップ
+      ) {{ $t('tutorial.skip') }}
       v-btn(
         v-else
         icon="mdi-close"
         variant="text"
         density="comfortable"
         @click="finishTutorial"
-        title="閉じる"
+        :title="$t('tutorial.close')"
       )
 
   //- スライドメインコンテンツ
@@ -55,33 +55,31 @@
               .brand-badge.mt-3
                 v-chip(color="primary" variant="flat" size="small") AzuraCast Radio Player
 
-            h1.text-h5.font-weight-black.mb-2 Castify へようこそ
-            p.text-subtitle-2.text-primary.font-weight-bold.mb-4 つなぐ、ひろがる、あなただけの電波。
+            h1.text-h5.font-weight-black.mb-2 {{ $t('tutorial.p1Title') }}
+            p.text-subtitle-2.text-primary.font-weight-bold.mb-4 {{ $t('meta.catchphrase') }}
 
             p.text-body-2.text-medium-emphasis.mb-6.lead-description
-              | Castify は、世界中の AzuraCast インターネットラジオを
-              | 最高の音質と洗練された UI で楽しむための音楽プレイヤーです。
-              | 会員登録は不要。開いた瞬間からあなただけの電波がひろがります。
+              | {{ $t('tutorial.p1Lead') }}
 
             .features-summary-list.w-100
               .feature-row
                 .feature-icon-wrap.color-teal
                   v-icon(size="20") mdi-lightning-bolt
                 .feature-text
-                  span.font-weight-bold すぐに聴ける
-                  span.caption-desc アプリを開くだけで厳選ラジオ番組を即時ストリーミング
+                  span.font-weight-bold {{ $t('tutorial.p1f1') }}
+                  span.caption-desc {{ $t('tutorial.p1f1d') }}
               .feature-row
                 .feature-icon-wrap.color-indigo
                   v-icon(size="20") mdi-music-note-eighth
                 .feature-text
-                  span.font-weight-bold 途切れない高音質
-                  span.caption-desc 画面遷移やアプリ操作中も音声が止まらない快適設計
+                  span.font-weight-bold {{ $t('tutorial.p1f2') }}
+                  span.caption-desc {{ $t('tutorial.p1f2d') }}
               .feature-row
                 .feature-icon-wrap.color-purple
                   v-icon(size="20") mdi-shield-check-outline
                 .feature-text
-                  span.font-weight-bold 完全オープン & 自由
-                  span.caption-desc 広告なし・ログイン不要で自分のサーバーも自由に追加可能
+                  span.font-weight-bold {{ $t('tutorial.p1f3') }}
+                  span.caption-desc {{ $t('tutorial.p1f3d') }}
 
       //- ================= PAGE 2: チャンネルを探す・聴く =================
       v-window-item(:value="1")
@@ -99,36 +97,35 @@
                       v-icon(size="12" color="white") mdi-account-group
                       span 42
                   .mockup-info-box.text-left
-                    .mockup-title.text-truncate 流れている楽曲タイトル
-                    .mockup-artist.text-truncate アーティスト名 • 番組名
+                    .mockup-title.text-truncate {{ $t('tutorial.mockTitle') }}
+                    .mockup-artist.text-truncate {{ $t('tutorial.mockArtist') }}
                     .mockup-bar
 
-            h2.text-h5.font-weight-black.mb-2 おすすめチャンネルを探索
-            p.text-subtitle-2.text-secondary.font-weight-bold.mb-3 ワンタップで広がる音楽の世界
+            h2.text-h5.font-weight-black.mb-2 {{ $t('tutorial.p2Title') }}
+            p.text-subtitle-2.text-secondary.font-weight-bold.mb-3 {{ $t('tutorial.p2Sub') }}
 
             p.text-body-2.text-medium-emphasis.mb-6.lead-description
-              | 「おすすめ」タブには、公式＆厳選された AzuraCast ステーションがラインナップ。
-              | オンエア中の曲名やジャケット写真、リスナー数がリアルタイムに更新されます。
+              | {{ $t('tutorial.p2Lead') }}
 
             .features-summary-list.w-100
               .feature-row
                 .feature-icon-wrap.color-amber
                   v-icon(size="20") mdi-compass-outline
                 .feature-text
-                  span.font-weight-bold リアルタイム探索
-                  span.caption-desc チャンネル名や楽曲名からサクサク検索できます
+                  span.font-weight-bold {{ $t('tutorial.p2f1') }}
+                  span.caption-desc {{ $t('tutorial.p2f1d') }}
               .feature-row
                 .feature-icon-wrap.color-cyan
                   v-icon(size="20") mdi-play-circle-outline
                 .feature-text
-                  span.font-weight-bold ワンタップ即再生
-                  span.caption-desc 気になる番組をタップするだけで、すぐにライブ再生開始
+                  span.font-weight-bold {{ $t('tutorial.p2f2') }}
+                  span.caption-desc {{ $t('tutorial.p2f2d') }}
               .feature-row
                 .feature-icon-wrap.color-green
                   v-icon(size="20") mdi-dock-bottom
                 .feature-text
-                  span.font-weight-bold スマートミニプレイヤー
-                  span.caption-desc どのページを閲覧していても下部でスムーズに操作可能
+                  span.font-weight-bold {{ $t('tutorial.p2f3') }}
+                  span.caption-desc {{ $t('tutorial.p2f3d') }}
 
       //- ================= PAGE 3: カスタムドメイン追加 =================
       v-window-item(:value="2")
@@ -139,45 +136,45 @@
                 .flow-node
                   v-avatar(size="54" color="primary" variant="tonal")
                     v-icon(size="28") mdi-server
-                  span.flow-label 外部サーバー
+                  span.flow-label {{ $t('tutorial.flowServer') }}
                 v-icon.flow-arrow(color="primary" size="24") mdi-arrow-right-thick
                 .flow-node
                   v-avatar(size="54" color="secondary" variant="flat")
                     v-icon(size="28" color="white") mdi-link-variant-plus
-                  span.flow-label URL登録
+                  span.flow-label {{ $t('tutorial.flowUrl') }}
                 v-icon.flow-arrow(color="secondary" size="24") mdi-arrow-right-thick
                 .flow-node
                   v-avatar(size="54" color="teal" variant="tonal")
                     v-icon(size="28") mdi-playlist-check
-                  span.flow-label 全局インポート
+                  span.flow-label {{ $t('tutorial.flowImport') }}
 
-            h2.text-h5.font-weight-black.mb-2 好きなサーバーを追加
-            p.text-subtitle-2.text-primary.font-weight-bold.mb-3 あなたの電波をつなげるカスタム機能
+            h2.text-h5.font-weight-black.mb-2 {{ $t('tutorial.p3Title') }}
+            p.text-subtitle-2.text-primary.font-weight-bold.mb-3 {{ $t('tutorial.p3Sub') }}
 
             p.text-body-2.text-medium-emphasis.mb-6.lead-description
-              | ご自身で運用している AzuraCast サーバーや、お気に入りの配信局 URL（例: 
+              | {{ $t('tutorial.p3LeadPre') }}
               code https://radio.example.com
-              | ）を入力するだけで、全ステーションを自動で取得・登録できます。
+              | {{ $t('tutorial.p3LeadPost') }}
 
             .features-summary-list.w-100
               .feature-row
                 .feature-icon-wrap.color-blue
                   v-icon(size="20") mdi-server-plus
                 .feature-text
-                  span.font-weight-bold ドメイン入力だけ
-                  span.caption-desc 面倒な設定は不要。URLを入力すれば自動で解析・連携
+                  span.font-weight-bold {{ $t('tutorial.p3f1') }}
+                  span.caption-desc {{ $t('tutorial.p3f1d') }}
               .feature-row
                 .feature-icon-wrap.color-pink
                   v-icon(size="20") mdi-folder-music-outline
                 .feature-text
-                  span.font-weight-bold マイプレイリスト化
-                  span.caption-desc 複数サーバーのチャンネルをひとつのアプリでまとめて管理
+                  span.font-weight-bold {{ $t('tutorial.p3f2') }}
+                  span.caption-desc {{ $t('tutorial.p3f2d') }}
               .feature-row
                 .feature-icon-wrap.color-deep-orange
                   v-icon(size="20") mdi-cached
                 .feature-text
-                  span.font-weight-bold 設定は自動保存
-                  span.caption-desc 登録したドメインは端末に安全に保存され、次回もすぐ利用可能
+                  span.font-weight-bold {{ $t('tutorial.p3f3') }}
+                  span.caption-desc {{ $t('tutorial.p3f3d') }}
 
       //- ================= PAGE 4: 快適なリスニング & 設定 =================
       v-window-item(:value="3")
@@ -190,35 +187,34 @@
                   span.font-weight-bold Spotify-like UI
                 .d-flex.justify-center.gap-2.mt-3
                   v-chip(size="small" color="primary" variant="outlined" prepend-icon="mdi-cellphone-link") Media Session
-                  v-chip(size="small" color="secondary" variant="outlined" prepend-icon="mdi-white-balance-sunny") 常時点灯
-                  v-chip(size="small" color="teal" variant="outlined" prepend-icon="mdi-theme-light-dark") ダークモード
+                  v-chip(size="small" color="secondary" variant="outlined" prepend-icon="mdi-white-balance-sunny") {{ $t('tutorial.chipKeepOn') }}
+                  v-chip(size="small" color="teal" variant="outlined" prepend-icon="mdi-theme-light-dark") {{ $t('tutorial.chipDark') }}
 
-            h2.text-h5.font-weight-black.mb-2 極上のリスニング体験
-            p.text-subtitle-2.text-primary.font-weight-bold.mb-3 いつでも・どこでも快適な音楽生活
+            h2.text-h5.font-weight-black.mb-2 {{ $t('tutorial.p4Title') }}
+            p.text-subtitle-2.text-primary.font-weight-bold.mb-3 {{ $t('tutorial.p4Sub') }}
 
             p.text-body-2.text-medium-emphasis.mb-6.lead-description
-              | 美しいジャケット写真の発光演出、過去の配信履歴（History）や次の配信予定（Next Up）の確認、
-              | 通知バー・Bluetoothイヤホン連動など、細部までこだわり抜きました。
+              | {{ $t('tutorial.p4Lead') }}
 
             .features-summary-list.w-100
               .feature-row
                 .feature-icon-wrap.color-purple
                   v-icon(size="20") mdi-history
                 .feature-text
-                  span.font-weight-bold 楽曲履歴 & 詳細モーダル
-                  span.caption-desc フルプレイヤーで配信履歴や次に流れる曲、DJ情報を確認
+                  span.font-weight-bold {{ $t('tutorial.p4f1') }}
+                  span.caption-desc {{ $t('tutorial.p4f1d') }}
               .feature-row
                 .feature-icon-wrap.color-teal
                   v-icon(size="20") mdi-cellphone-lock
                 .feature-text
-                  span.font-weight-bold ロック画面 & イヤホン操作
-                  span.caption-desc 画面オフでも通知シェードやワイヤレスイヤホンで再生操作可能
+                  span.font-weight-bold {{ $t('tutorial.p4f2') }}
+                  span.caption-desc {{ $t('tutorial.p4f2d') }}
               .feature-row
                 .feature-icon-wrap.color-amber
                   v-icon(size="20") mdi-school-outline
                 .feature-text
-                  span.font-weight-bold 設定からいつでも再確認可能
-                  span.caption-desc このチュートリアルは「設定 > チュートリアル」からいつでも見返せます
+                  span.font-weight-bold {{ $t('tutorial.p4f3') }}
+                  span.caption-desc {{ $t('tutorial.p4f3d') }}
 
   //- ボトムナビゲーション・アクションバー
   .tutorial-footer.px-6.pb-6.pt-3
@@ -229,7 +225,7 @@
         :key="i"
         :class="{ active: currentPage === i - 1 }"
         @click="currentPage = i - 1"
-        :title="`ページ ${i} へ移動`"
+        :title="$t('tutorial.goToPage', { page: i })"
       )
 
     //- アクションボタン
@@ -241,7 +237,7 @@
         rounded="pill"
         @click="prevPage"
         class="prev-btn"
-      ) 前へ
+      ) {{ $t('tutorial.prev') }}
 
       v-spacer(v-if="currentPage === 0")
 
@@ -257,7 +253,7 @@
         :class="{ 'flex-grow-1': currentPage > 0, 'w-100': currentPage === 0 }"
         elevation="2"
         @click="nextPage"
-      ) 次へ
+      ) {{ $t('tutorial.next') }}
 
       //- 最終ページ: はじめるボタン
       v-btn(
@@ -270,7 +266,7 @@
         class="finish-btn flex-grow-1"
         elevation="4"
         @click="finishTutorial"
-      ) {{ isFromSettings ? '設定画面に戻る' : 'Castify をはじめる！' }}
+      ) {{ isFromSettings ? $t('tutorial.backToSettings') : $t('tutorial.start') }}
 </template>
 
 <script lang="ts">
@@ -295,13 +291,11 @@ export default {
     },
   },
   setup() {
-    Setup.setTitle('チュートリアル')
-    Setup.setDescription(
-      'Castify の基本的な使い方と便利な機能のご案内です。',
-    )
+    Setup.setTitle('tutorial.title')
+    Setup.setDescription('tutorial.description')
   },
   mounted() {
-    this.setTitle('チュートリアル')
+    this.setTitle('tutorial.title')
     this.onBackButton = (e: Event) => {
       e.preventDefault()
       this.handleBackOrPrev()

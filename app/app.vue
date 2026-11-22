@@ -4,8 +4,8 @@ v-app
   main(style="height: 100vh; height: 100dvh; min-width: 320px;")
     .status-bar-padding(:class="settings.hidden.isAndroid15OrHigher ? 'android-15-or-higher' : ''")
     NuxtPage(:style="settings.hidden.isAndroid15OrHigher ? 'height: calc(100vh - 40px - 16px); height: calc(100dvh - 40px - 16px);' : ''")
-    MiniPlayer(v-if="!['/player', '/tutorial'].includes($route.path) && !player.isFullPlayerOpen")
-    BottomNav(v-if="!['/player', '/tutorial'].includes($route.path)")
+    MiniPlayer(v-if="!['/player', '/tutorial'].includes(basePath) && !player.isFullPlayerOpen")
+    BottomNav(v-if="!['/player', '/tutorial'].includes(basePath)")
     FullPlayer
     .nav-bar-padding(:class="settings.hidden.isAndroid15OrHigher ? 'android-15-or-higher' : ''")
 </template>
@@ -21,10 +21,12 @@ import mixins from '@/mixins/mixins'
 import { useMyProfileStore } from '@/stores/myProfile'
 import { useSettingsStore } from '@/stores/settings'
 import { usePlayerStore } from '@/stores/player'
+import { useMetaStore } from '@/stores/meta'
 import {
   applyKeepScreenOn,
   initKeepScreenOnWatcher,
 } from '@/utils/keepScreenOn'
+import { getSeoLocale, stripLocalePrefix } from '@/utils/locale'
 
 export default {
   name: 'App',
@@ -35,6 +37,46 @@ export default {
     FullPlayer,
   },
   mixins: [mixins],
+  setup() {
+    const { t, locale } = useI18n()
+    const route = useRoute()
+    const config = useRuntimeConfig()
+
+    // <html lang> は表示中の言語に合わせる
+    useHead({
+      htmlAttrs: {
+        lang: () => locale.value,
+      },
+    })
+
+    // 検索エンジン・OGP 用（サーバー側で URL に応じて 日本語 / 英語 を出し分け）
+    const seoLocale = getSeoLocale(route.path)
+    const siteUrl = String(config.public.siteUrl || '').replace(/\/+$/, '')
+    const basePath = stripLocalePrefix(route.path)
+    const jaUrl = `${siteUrl}${basePath}`
+    const enUrl = `${siteUrl}/en${basePath === '/' ? '' : basePath}`
+    useServerSeoMeta({
+      title: t('meta.siteTitle'),
+      ogTitle: t('meta.siteTitle'),
+      description: t('meta.description'),
+      ogDescription: t('meta.description'),
+      ogLocale: seoLocale === 'en' ? 'en_US' : 'ja_JP',
+      ogLocaleAlternate: seoLocale === 'en' ? 'ja_JP' : 'en_US',
+      ogUrl: seoLocale === 'en' ? enUrl : jaUrl,
+      ogSiteName: 'Castify',
+      appleMobileWebAppTitle: 'Castify',
+    })
+    if (siteUrl) {
+      useServerHead({
+        link: [
+          { rel: 'canonical', href: seoLocale === 'en' ? enUrl : jaUrl },
+          { rel: 'alternate', hreflang: 'ja', href: jaUrl },
+          { rel: 'alternate', hreflang: 'en', href: enUrl },
+          { rel: 'alternate', hreflang: 'x-default', href: jaUrl },
+        ],
+      })
+    }
+  },
   data() {
     return {
       splashScreen: true,
@@ -46,6 +88,10 @@ export default {
   computed: {
     hasBottomNav(): boolean {
       return true
+    },
+    /** 英語版 SEO ページ（/en/...）でも同じ判定ができるよう /en を取り除いたパス */
+    basePath(): string {
+      return stripLocalePrefix(this.$route.path)
     },
   },
   methods: {
@@ -69,6 +115,11 @@ export default {
     },
     'settings.display.keepScreenOn'(enabled: boolean) {
       applyKeepScreenOn(enabled)
+    },
+    /** 言語が切り替わったらページタイトルも翻訳し直す */
+    '$i18n.locale'() {
+      const title = useMetaStore().title
+      if (title) this.setTitle(title)
     },
   },
   async mounted() {
@@ -112,7 +163,7 @@ export default {
     initKeepScreenOnWatcher(() => this.settings.display.keepScreenOn !== false)
 
     // 初回起動時のチュートリアル自動案内
-    if (!this.settings.hasSeenTutorial && this.$route.path === '/') {
+    if (!this.settings.hasSeenTutorial && this.basePath === '/') {
       this.$router.replace('/tutorial')
     }
 

@@ -4,7 +4,7 @@ v-card(
   :class="settings.hidden.isAndroid15OrHigher ? 'top-android-15-or-higher' : ''"
   )
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") QRスキャナー
+    p.ml-2(style="font-size: 1.3em") {{ $t('qrcode.scanner') }}
     v-spacer
     v-btn(
       text
@@ -13,9 +13,9 @@ v-card(
       )
   v-card-text(style="height: inherit; overflow-y: auto;")
     p.text-h6.my-4(style="text-align: center;")
-      span QRコードスキャン中…
+      span {{ $t('qrcode.scanning') }}
       br
-      span カメラにQRコードを映してください
+      span {{ $t('qrcode.pointCamera') }}
     .qrcode-stream(style="background-color: white;position: relative;")
       QrcodeStream(
         @detect="readQrcode"
@@ -31,58 +31,58 @@ v-card(
         @click="myQrDialog = true"
         prepend-icon="mdi-qrcode"
         style="color: white; background-color: rgb(var(--v-theme-primary));"
-        ) 自分のQRコードを表示
+        ) {{ $t('qrcode.showMine') }}
       .my-16
 v-dialog(
   v-model="searchFriendLoading"
   persistent
 )
   v-card(width="400")
-    v-card-title 処理中…
+    v-card-title {{ $t('qrcode.processing') }}
     v-card-text
       v-progress-linear.my-4(indeterminate)
 v-dialog(
   v-model="searchResultDialog"
 )
   v-card(width="400")
-    v-card-title 検索結果
-    v-card-text お探しのユーザーが見つかりませんでした
+    v-card-title {{ $t('qrcode.result') }}
+    v-card-text {{ $t('qrcode.userNotFound') }}
     v-card-actions
       v-btn(
         @click="searchResultDialog = false"
-      ) 閉じる
+      ) {{ $t('common.close') }}
 v-dialog(
   v-model="otherResultDialog"
 )
   v-card(width="400")
-    v-card-title 検索結果
+    v-card-title {{ $t('qrcode.result') }}
     v-card-text {{ resultValue }}
     v-card-actions
       v-btn(
         @click="open(resultValue)"
         prepend-icon="mdi-earth"
-      ) ブラウザで開く
+      ) {{ $t('qrcode.openBrowser') }}
       v-btn(
         @click="copy(resultValue)"
         prepend-icon="mdi-content-copy"
-      ) コピー
+      ) {{ $t('qrcode.copy') }}
       v-btn(
         @click="otherResultDialog = false; $router.back()"
         prepend-icon="mdi-close"
-      ) 閉じる
+      ) {{ $t('common.close') }}
 v-dialog(
   v-model="myQrDialog"
 )
   v-card(width="80vw")
-    v-card-title 私のQRコード
+    v-card-title {{ $t('qrcode.myQr') }}
     v-card-text
-      p.mb-4 以下のURLをコピーして、共有してください
+      p.mb-4 {{ $t('qrcode.copyAndShare') }}
       v-btn.mb-4(
         @click="copy(myLink)"
         append-icon="mdi-content-copy"
         style="color: white;"
         color="var(--accent-color)"
-      ) コピー
+      ) {{ $t('qrcode.copy') }}
       pre.pa-4(
         style="border-radius: var(--border-radius);"
       ) {{ myLink }}
@@ -104,12 +104,12 @@ v-dialog(
             )
           p.my-4(
             style="color: black;"
-          ) QRコード読み込み中…
+          ) {{ $t('qrcode.qrLoading') }}
     v-card-actions
       v-btn(
         @click="myQrDialog = false"
         prepend-icon="mdi-close"
-      ) 閉じる
+      ) {{ $t('common.close') }}
 </template>
 
 <script lang="ts">
@@ -197,11 +197,11 @@ export default {
   },
   setup() {
     //サーバーサイドで仮のタイトルを設定、mountedで言語ごとに再設定する
-    Setup.setTitle('QRコードで探す')
-    Setup.setDescription('QRコードをスキャンして、アプリや音楽を探しましょう')
+    Setup.setTitle('qrcode.title')
+    Setup.setDescription('qrcode.description')
   },
   mounted() {
-    this.setTitle('QRコードで探す')
+    this.setTitle('qrcode.title')
   },
   methods: {
     readQrcode(content: any) {

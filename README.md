@@ -1,5 +1,7 @@
 # Castify (キャスティファイ)
 
+[English README is here](./README_ENGLISH.md)
+
 ![アイコン](./thumbnail.jpg)
 
 <p align="center">

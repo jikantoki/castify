@@ -29,12 +29,12 @@ Transition(name="player-slide")
             variant="text"
             density="comfortable"
             size="large"
-            title="閉じる"
-            aria-label="閉じる"
+            :title="$t('player.close')"
+            :aria-label="$t('player.close')"
             @click="dismiss"
           )
           .header-title-wrap
-            .header-sub-text 再生中のチャンネル
+            .header-sub-text {{ $t('player.nowPlayingChannel') }}
             .header-main-text.text-truncate {{ currentStationName }}
           .header-actions.d-flex.align-center
             v-btn(
@@ -42,8 +42,8 @@ Transition(name="player-slide")
               variant="text"
               density="comfortable"
               size="large"
-              title="詳細情報"
-              aria-label="詳細情報"
+              :title="$t('player.detail')"
+              :aria-label="$t('player.detail')"
               @click="openDetailModal"
             )
             v-btn(
@@ -51,8 +51,8 @@ Transition(name="player-slide")
               variant="text"
               density="comfortable"
               size="large"
-              title="チャンネルを共有"
-              aria-label="チャンネルを共有"
+              :title="$t('player.shareChannel')"
+              :aria-label="$t('player.shareChannel')"
               @click="shareCurrentStation"
             )
 
@@ -103,7 +103,7 @@ Transition(name="player-slide")
             span.time-text.font-weight-bold(v-if="playerStore.liveDuration > 0")
               | {{ formatDuration(playerStore.liveDuration) }}
             span.time-text.live-pill(v-else)
-              | ライブ配信中
+              | {{ $t('player.onAir') }}
 
         //- メインコントローラー（Spotify風UI × 共通アクセントカラー）
         .controls-section
@@ -186,7 +186,7 @@ Transition(name="player-slide")
             size="small"
             @click="openDetailModal"
           )
-            | 詳細情報・履歴
+            | {{ $t('player.detailHistory') }}
 
     //- 配信詳細情報・過去履歴・次配信確認モーダル
     StationDetailModal(
@@ -206,6 +206,7 @@ import { useSettingsStore } from '@/stores/settings'
 import StationDetailModal from '@/components/player/StationDetailModal.vue'
 import { getStationShareUrl } from '@/utils/url'
 
+const { t } = useI18n()
 const playerStore = usePlayerStore()
 const stationsStore = useStationsStore()
 const settings = useSettingsStore()
@@ -446,7 +447,7 @@ const backdropStyle = computed(() => {
 // ================= プレイヤー関連ロジック =================
 
 const currentStationName = computed(() => {
-  return playerStore.currentChannel?.station?.name || 'ステーション未選択'
+  return playerStore.currentChannel?.station?.name || t('player.noStation')
 })
 
 const isFavorite = computed(() => {
@@ -478,7 +479,7 @@ function openDetailModal() {
 
 async function shareCurrentStation() {
   if (!playerStore.currentChannel) {
-    await Toast.show({ text: 'ステーションが選択されていません' })
+    await Toast.show({ text: t('player.noStationSelected') })
     return
   }
 
@@ -489,14 +490,14 @@ async function shareCurrentStation() {
   try {
     await Share.share({
       title,
-      text: `${title} を聴こう`,
+      text: t('player.listenTo', { name: title }),
       url: shareUrl,
-      dialogTitle: `${title} を共有`,
+      dialogTitle: t('player.shareTitle', { name: title }),
     })
   } catch (e) {
     if (navigator.clipboard) {
       await navigator.clipboard.writeText(shareUrl)
-      await Toast.show({ text: '共有リンクをコピーしました' })
+      await Toast.show({ text: t('player.shareCopied') })
     }
   }
 }
@@ -509,8 +510,8 @@ async function toggleFavorite() {
     stationsStore.toggleFavorite(id)
     await Toast.show({
       text: willBeFav
-        ? `${name} をお気に入りに追加しました`
-        : `${name} をお気に入りから解除しました`,
+        ? t('player.favAdded', { name })
+        : t('player.favRemoved', { name }),
     })
   }
 }
@@ -520,10 +521,10 @@ async function togglePlaylist() {
   const name = playerStore.currentChannel.station.name
   if (isInPlaylist.value) {
     stationsStore.removeFromPlaylist(playerStore.currentChannel.id)
-    await Toast.show({ text: `${name} をプレイリストから削除しました` })
+    await Toast.show({ text: t('player.playlistRemoved', { name }) })
   } else {
     stationsStore.addToPlaylist(playerStore.currentChannel)
-    await Toast.show({ text: `${name} をプレイリストに追加しました` })
+    await Toast.show({ text: t('player.playlistAdded', { name }) })
   }
 }
 

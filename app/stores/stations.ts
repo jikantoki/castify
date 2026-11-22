@@ -6,6 +6,7 @@ import {
   convertNowPlayingToChannelItem,
   normalizeDomain,
 } from '@/utils/azuracast'
+import { tr } from '@/utils/i18n'
 
 export const DEFAULT_RECOMMENDED_DOMAINS = [
   'https://radio.enoki.xyz',
@@ -214,7 +215,7 @@ export const useStationsStore = defineStore('stations', {
     ): Promise<{ success: boolean; message: string; count: number }> {
       const normDomain = normalizeDomain(domainInput)
       if (!normDomain) {
-        return { success: false, message: '有効なURLまたはドメイン名を入力してください', count: 0 }
+        return { success: false, message: tr('stations.invalidDomain'), count: 0 }
       }
 
       const trimmedSlug = channelSlug?.trim()
@@ -230,7 +231,7 @@ export const useStationsStore = defineStore('stations', {
             this.isLoadingCustom = false
             return {
               success: false,
-              message: `スラッグ「${trimmedSlug}」のステーションが見つかりませんでした`,
+              message: tr('stations.slugNotFound', { slug: trimmedSlug }),
               count: 0,
             }
           }
@@ -254,7 +255,7 @@ export const useStationsStore = defineStore('stations', {
           this.isLoadingCustom = false
           return {
             success: true,
-            message: `チャンネル「${channel.station.name}」(${trimmedSlug}) をプレイリストに追加しました！`,
+            message: tr('stations.channelAdded', { name: channel.station.name, slug: trimmedSlug }),
             count: 1,
           }
         }
@@ -263,7 +264,7 @@ export const useStationsStore = defineStore('stations', {
         const npList = await fetchNowPlayingApi(normDomain)
         if (npList.length === 0) {
           this.isLoadingCustom = false
-          return { success: false, message: 'ステーションが見つかりませんでした', count: 0 }
+          return { success: false, message: tr('stations.notFound'), count: 0 }
         }
 
         // customDomains に登録（重複防止）
@@ -293,15 +294,15 @@ export const useStationsStore = defineStore('stations', {
         this.isLoadingCustom = false
         return {
           success: true,
-          message: `${normDomain} から ${npList.length} 件のチャンネルを取得し、プレイリストに追加しました！`,
+          message: tr('stations.domainAdded', { domain: normDomain, count: npList.length }),
           count: npList.length,
         }
       } catch (err: any) {
         this.isLoadingCustom = false
         const rawMsg = err?.message || ''
-        let msg = rawMsg || 'ドメインの検証・接続に失敗しました'
-        if (trimmedSlug && (rawMsg.includes('404') || rawMsg.includes('リクエスト失敗'))) {
-          msg = `スラッグ「${trimmedSlug}」のステーションが見つかりませんでした。スラッグ名やドメインが正しいかご確認ください。`
+        let msg = rawMsg || tr('stations.connectFailed')
+        if (trimmedSlug && (rawMsg.includes('404') || err?.name === 'AzuraCastApiError')) {
+          msg = tr('stations.slugNotFoundDetail', { slug: trimmedSlug })
         }
         this.errorMessage = msg
         return { success: false, message: msg, count: 0 }

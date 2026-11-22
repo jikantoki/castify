@@ -1,7 +1,7 @@
 <template lang="pug">
 .login(v-if="isShow")
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") 管理者アカウント作成
+    p.ml-2(style="font-size: 1.3em") {{ $t('register.title') }}
     v-spacer
     v-btn(
       text
@@ -10,12 +10,12 @@
       )
   v-form.center(@submit.prevent)
     img.ma-8(src="/icon.png")
-    p.form-p.text-h6 管理者アカウント新規登録
-    p.form-sub.text-caption.text-center.mb-4.opacity-70 管理者専用画面です。登録には管理者登録キーが必要です。
+    p.form-p.text-h6 {{ $t('register.heading') }}
+    p.form-sub.text-caption.text-center.mb-4.opacity-70 {{ $t('register.sub') }}
     v-container
       .success.pa-4.ma-4.relative(v-if="page === 1")
         v-icon mdi-check
-        p.px-4 管理者アカウントの登録が完了しました！
+        p.px-4 {{ $t('register.done') }}
       .error.pa-4.mb-4.relative(v-if="errorMessage && page === 0")
         v-icon mdi-alert-circle-outline
         p.px-4 {{ errorMessage }}
@@ -27,12 +27,12 @@
         v-if="page === 0"
         v-model="userName"
         name="id"
-        label="管理者ID"
+        :label="$t('register.adminId')"
         counter="32"
         prepend-inner-icon="mdi-account-outline"
         type="text"
         :rules="[rules.required]"
-        hint="3～32文字、半角英数字アンダーバーのみ"
+        :hint="$t('register.idHint')"
         ref="formId"
         autocomplete="username"
         @keydown.enter="$refs.formMail.focus()"
@@ -42,7 +42,7 @@
         v-if="page === 0"
         v-model="mailAddress"
         name="mail"
-        label="管理者メールアドレス"
+        :label="$t('register.adminMail')"
         prepend-inner-icon="mdi-email-outline"
         type="email"
         :rules="[rules.required]"
@@ -55,13 +55,13 @@
         v-if="page === 0"
         v-model="adminKey"
         name="adminKey"
-        label="管理者登録キー（Admin Secret Key）"
+        :label="$t('register.adminKey')"
         prepend-inner-icon="mdi-shield-key-outline"
         :type="showAdminKey ? 'text' : 'password'"
         :append-inner-icon="showAdminKey ? 'mdi-eye' : 'mdi-eye-off'"
         @click:append-inner="showAdminKey = !showAdminKey"
         ref="formAdminKey"
-        hint="サーバー環境で設定された秘密キーを入力してください"
+        :hint="$t('register.adminKeyHint')"
         persistent-hint
         autocomplete="off"
         @keydown.enter="$refs.formPass.focus()"
@@ -71,7 +71,7 @@
         v-if="page === 0"
         v-model="password"
         name="password"
-        label="パスワード"
+        :label="$t('register.password')"
         prepend-inner-icon="mdi-lock-outline"
         :type="showPassword ? 'text' : 'password'"
         :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
@@ -85,7 +85,7 @@
         v-if="page === 0"
         v-model="confirmPassword"
         name="confirmPassword"
-        label="パスワード（確認用）"
+        :label="$t('register.confirmPassword')"
         prepend-inner-icon="mdi-lock-outline"
         :type="showConfirmPassword ? 'text' : 'password'"
         :append-inner-icon="showConfirmPassword ? 'mdi-eye' : 'mdi-eye-off'"
@@ -98,7 +98,7 @@
       v-checkbox(
         v-if="page === 0"
         v-model="agreement"
-        label="利用規約に同意します"
+        :label="$t('register.agree')"
         ref="formAgree"
         )
       .btns
@@ -108,15 +108,15 @@
           :disabled="!userName || !mailAddress || !adminKey || !password || !confirmPassword"
           :loading="loading"
           ref="formRegistar"
-          ) 管理者登録
+          ) {{ $t('register.submit') }}
         v-btn.round(
           v-if="page === 0"
           @click="a('/login')"
-          ) 既に管理者アカウントを持っています
+          ) {{ $t('register.haveAccount') }}
         v-btn.round.submit(
           v-if="page === 1"
           @click="a('/login')"
-          ) 管理者ログインへ
+          ) {{ $t('register.toLogin') }}
 </template>
 
 <script lang="ts">
@@ -141,7 +141,7 @@ export default {
       loading: false,
       page: 0,
       rules: {
-        required: (value: string) => !!value || '必須項目です',
+        required: (value: string) => !!value || this.$t('register.required'),
       },
     }
   },
@@ -167,11 +167,11 @@ export default {
   },
   setup() {
     //サーバーサイドで仮のタイトルを設定、mountedで言語ごとに再設定する
-    Setup.setTitle('管理者アカウント作成')
-    Setup.setDescription('管理者用アカウント登録ページです')
+    Setup.setTitle('register.title')
+    Setup.setDescription('register.description')
   },
   mounted() {
-    this.setTitle('管理者アカウント作成')
+    this.setTitle('register.title')
     if (localStorage.userIdForLogin) {
       this.userName = localStorage.userIdForLogin
     }
@@ -188,7 +188,7 @@ export default {
         !this.password ||
         !this.confirmPassword
       ) {
-        this.errorMessage = '入力されていない項目があります'
+        this.errorMessage = this.$t('register.missing')
         return false
       }
       if (
@@ -196,23 +196,23 @@ export default {
         this.userName.length > 32 ||
         !/^[0-9a-zA-z_]+$/.test(this.userName)
       ) {
-        this.errorMessage = 'IDは半角英数字アンダーバー3～32文字で入力してください'
+        this.errorMessage = this.$t('register.invalidId')
         return false
       }
       if (!/.+@.+\..+/.test(this.mailAddress)) {
-        this.errorMessage = 'メールアドレスの形式が正しくありません'
+        this.errorMessage = this.$t('register.invalidMail')
         return false
       }
       if (this.password.length < 4 || this.password.length > 64) {
-        this.errorMessage = 'パスワードは4～64文字で入力してください'
+        this.errorMessage = this.$t('register.passwordLength')
         return false
       }
       if (this.password !== this.confirmPassword) {
-        this.errorMessage = '確認用パスワードが一致しません'
+        this.errorMessage = this.$t('register.passwordMismatch')
         return false
       }
       if (!this.agreement) {
-        this.errorMessage = '利用規約に同意してください'
+        this.errorMessage = this.$t('register.mustAgree')
         return false
       }
       this.loading = true
@@ -231,13 +231,13 @@ export default {
           } else if (e.body.reason) {
             this.errorMessage = e.body.reason
           } else {
-            this.errorMessage = 'アカウントの作成に失敗しました'
+            this.errorMessage = this.$t('register.failed')
           }
         })
         .catch((error: any) => {
           this.loading = false
           console.error(error)
-          this.errorMessage = '通信エラーが発生しました。ネットワーク接続を確認してください。'
+          this.errorMessage = this.$t('register.networkError')
         })
     },
   },

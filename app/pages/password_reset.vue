@@ -1,7 +1,7 @@
 <template lang="pug">
 .login(v-if="isShow")
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") 管理者パスワード再設定
+    p.ml-2(style="font-size: 1.3em") {{ $t('passwordReset.header') }}
     v-spacer
     v-btn(
       text
@@ -10,8 +10,8 @@
       )
   v-form.center(@submit.prevent)
     img.ma-8(src="/icon.png")
-    p.form-p.text-h6 {{ pageTitle }}
-    p.form-sub.text-caption.text-center.mb-4.opacity-70(v-if="page === 0") 管理者アカウントのパスワード再設定用コードをメールに送信します
+    p.form-p.text-h6 {{ $t(pageTitle) }}
+    p.form-sub.text-caption.text-center.mb-4.opacity-70(v-if="page === 0") {{ $t('passwordReset.sub') }}
     v-container
       .error.pa-4.mb-4.relative(v-if="errorMessage")
         v-icon mdi-alert-circle-outline
@@ -23,7 +23,7 @@
       v-text-field(
         v-if="page === 0"
         v-model="userName"
-        label="管理者ID"
+        :label="$t('passwordReset.adminId')"
         prepend-inner-icon="mdi-shield-account-outline"
         required
         clearable
@@ -34,7 +34,7 @@
       v-text-field(
         v-if="page === 0"
         v-model="mailAddress"
-        label="登録メールアドレス"
+        :label="$t('passwordReset.mail')"
         placeholder="mail@example.com"
         :rules="mailRules"
         prepend-inner-icon="mdi-email-outline"
@@ -45,11 +45,11 @@
         autocomplete="email"
         @keydown.enter="requestToken()"
         )
-      a.forgot-password(v-if="page === 0" href="/login") パスワードを思い出した（ログインへ戻る）
+      a.forgot-password(v-if="page === 0" href="/login") {{ $t('passwordReset.remembered') }}
       v-text-field(
         v-if="page === 1"
         v-model="token"
-        label="管理者アクセストークン"
+        :label="$t('passwordReset.adminToken')"
         prepend-inner-icon="mdi-key-outline"
         required
         clearable
@@ -58,7 +58,7 @@
       v-text-field(
         v-if="page === 1"
         v-model="newPassword"
-        label="新しいパスワード"
+        :label="$t('passwordReset.newPassword')"
         prepend-inner-icon="mdi-lock-outline"
         required
         clearable
@@ -72,7 +72,7 @@
       v-text-field(
         v-if="page === 1"
         v-model="newRePassword"
-        label="新しいパスワード（確認）"
+        :label="$t('passwordReset.newPasswordConfirm')"
         prepend-inner-icon="mdi-lock-outline"
         required
         clearable
@@ -90,19 +90,19 @@
           :disabled="!userName || !mailAddress"
           :loading="loading"
           ref="submit"
-          ) 再設定コード送信
+          ) {{ $t('passwordReset.sendCode') }}
         v-btn.round.submit(
           v-if="page === 1"
           @click="login()"
           :disabled="!token || !newPassword || !newRePassword"
           :loading="loadingToken"
           ref="submitToken"
-          ) パスワードを変更
+          ) {{ $t('passwordReset.change') }}
         v-btn.round.submit(
           v-if="page === 2"
           @click="a('/login')"
           ref="jumpToLogin"
-          ) 管理者ログインへ
+          ) {{ $t('passwordReset.toLogin') }}
 </template>
 
 <script lang="ts">
@@ -126,23 +126,21 @@ export default {
       showPassword: false,
       showRePassword: false,
       page: 0,
-      pageTitle: '管理者パスワード再設定',
+      pageTitle: 'passwordReset.header',
       /** メアド検証用 */
       mailRules: [
-        (v: string) => !!v || 'メールアドレスを入力してください',
-        (v: string) => /.+@.+\..+/.test(v) || 'メールアドレスの形式が正しくありません',
+        (v: string) => !!v || this.$t('passwordReset.enterMail'),
+        (v: string) => /.+@.+\..+/.test(v) || this.$t('passwordReset.invalidMail'),
       ],
     }
   },
   setup() {
     //サーバーサイドで仮のタイトルを設定、mountedで言語ごとに再設定する
-    Setup.setTitle('パスワード再設定')
-    Setup.setDescription(
-      'パスワード再設定ページ',
-    )
+    Setup.setTitle('passwordReset.title')
+    Setup.setDescription('passwordReset.description')
   },
   mounted() {
-    this.setTitle('パスワード再設定')
+    this.setTitle('passwordReset.title')
     if (localStorage.userIdForLogin) {
       this.userName = localStorage.userIdForLogin
     }
@@ -164,17 +162,17 @@ export default {
           if (e.body.status === 'ok') {
             this.page = 1
             this.errorMessage = ''
-            this.pageTitle = 'メールに送信されたコードと新しいパスワードを入力'
+            this.pageTitle = 'passwordReset.enterCode'
           } else if (e.body.reason) {
             this.errorMessage = e.body.reason
           } else {
-            this.errorMessage = 'ユーザー名またはメールアドレスが間違っています'
+            this.errorMessage = this.$t('passwordReset.wrongUser')
           }
           this.loading = false
         })
         .catch((error: any) => {
           console.error(error)
-          this.errorMessage = '通信エラーが発生しました。接続を確認してください。'
+          this.errorMessage = this.$t('passwordReset.networkError')
           this.loading = false
         })
     },
@@ -182,12 +180,12 @@ export default {
       this.loadingToken = true
       this.errorMessage = ''
       if (this.newPassword !== this.newRePassword) {
-        this.errorMessage = '新しいパスワードが一致しません'
+        this.errorMessage = this.$t('passwordReset.mismatch')
         this.loadingToken = false
         return false
       }
       if (this.newPassword.length < 8 || this.newPassword.length > 64) {
-        this.errorMessage = 'パスワードは8～64文字で入力してください'
+        this.errorMessage = this.$t('passwordReset.length')
         this.loadingToken = false
         return false
       }
@@ -200,20 +198,19 @@ export default {
       })
         .then(async (e: any) => {
           if (e.body.status === 'ok') {
-            this.pageTitle = 'パスワードを再設定しました！'
+            this.pageTitle = 'passwordReset.done'
             this.page = 2
             this.errorMessage = ''
           } else if (e.body.reason) {
             this.errorMessage = e.body.reason
           } else {
-            this.errorMessage =
-              'ワンタイムトークンが違うか、無効なパスワードです'
+            this.errorMessage = this.$t('passwordReset.invalid')
           }
           this.loadingToken = false
         })
         .catch((error: any) => {
           console.error(error)
-          this.errorMessage = '通信エラーが発生しました。接続を確認してください。'
+          this.errorMessage = this.$t('passwordReset.networkError')
           this.loadingToken = false
         })
     },

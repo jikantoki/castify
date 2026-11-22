@@ -30,21 +30,29 @@ export default defineEventHandler(async (event) => {
 
   const nowIso = formatIsoDate()
 
+  // 日本語版（/path）と英語版（/en/path）を相互に hreflang で関連付ける
   const xmlEntries = staticRoutes
-    .map((route) => {
-      const loc = `${siteUrl}${route.path}`
+    .flatMap((route) => {
+      const jaLoc = `${siteUrl}${route.path}`
+      const enLoc = `${siteUrl}/en${route.path === '/' ? '' : route.path}`
       const lastmod = route.lastmod || nowIso
-      return `  <url>
+      const alternates = `    <xhtml:link rel="alternate" hreflang="ja" href="${escapeXml(jaLoc)}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(enLoc)}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(jaLoc)}"/>`
+      return [jaLoc, enLoc].map(
+        (loc) => `  <url>
     <loc>${escapeXml(loc)}</loc>
+${alternates}
     <lastmod>${lastmod}</lastmod>
     <changefreq>${route.changefreq}</changefreq>
     <priority>${route.priority}</priority>
-  </url>`
+  </url>`,
+      )
     })
     .join('\n')
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${xmlEntries}
 </urlset>`
 

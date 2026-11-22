@@ -26,14 +26,37 @@ export default defineNuxtConfig({
   // 最新の日付に更新
   compatibilityDate: '2026-11-03',
 
-  // i18n の警告解消設定
+  // 多言語化 (日本語 / 英語)
+  // アプリ内の表示言語は URL ではなく設定（settings.display.language）で切り替えるため no_prefix。
+  // 検索エンジン・OGP 用に /en 配下へ英語版の SEO ページを別途生成する（下記 hooks / prerender 参照）
   i18n: {
     defaultLocale: 'ja',
-    strategy: 'prefix_except_default',
+    strategy: 'no_prefix',
+    detectBrowserLanguage: false,
+    langDir: 'locales',
     locales: [
-      { code: 'ja', name: '日本語' },
-      { code: 'en', name: 'English' },
+      { code: 'ja', language: 'ja-JP', name: '日本語', file: 'ja.json' },
+      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' },
     ],
+  },
+
+  hooks: {
+    /**
+     * 英語版 SEO ページ用に、全ページを /en プレフィックス付きでも登録する
+     * （例: /about → /en/about）。表示言語は app/plugins/i18n-locale.ts で決定
+     */
+    'pages:extend'(pages) {
+      const toEnglish = (page: any, isChild = false): any => ({
+        ...page,
+        path: isChild ? page.path : page.path === '/' ? '/en' : `/en${page.path}`,
+        name: page.name ? `${page.name}__seo_en` : undefined,
+        children: page.children?.map((child: any) => toEnglish(child, true)),
+      })
+      const englishPages = pages
+        .filter((page) => page.path !== '/en' && !page.path.startsWith('/en/'))
+        .map((page) => toEnglish(page))
+      pages.push(...englishPages)
+    },
   },
 
   // Vuetify の設定
@@ -74,6 +97,8 @@ export default defineNuxtConfig({
       apiToken: process.env.NUXT_API_TOKEN || '',
       apiAccesskey: process.env.NUXT_API_ACCESSKEY || '',
       apiHost: process.env.NUXT_API_HOST || '',
+      // hreflang / canonical / sitemap 用のサイト URL
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://castify.enoki.xyz',
     },
   },
 
@@ -141,7 +166,15 @@ export default defineNuxtConfig({
 
   nitro: {
     prerender: {
-      routes: ['/sitemap.xml', '/rssfeed.xml', '/feed.xml'],
+      routes: [
+        '/sitemap.xml',
+        '/rssfeed.xml',
+        '/feed.xml',
+        // 日本語版と英語版 (/en) の SEO ページ
+        ...['', '/about', '/explore', '/settings', '/settings/display', '/qrcode', '/privacy', '/terms', '/tutorial'].flatMap(
+          (path) => [path || '/', `/en${path}`],
+        ),
+      ],
     },
   },
 

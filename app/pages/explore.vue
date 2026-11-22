@@ -4,8 +4,8 @@
   .explore-header.px-4.pt-4.pb-2
     .d-flex.align-center.justify-space-between.mb-2(style="flex-direction: column; text-align: center;")
       .header-title-wrap
-        h1.text-h5.font-weight-bold おすすめチャンネル
-        p.text-caption.text-medium-emphasis.mb-2 公式・厳選されたラジオ番組
+        h1.text-h5.font-weight-bold {{ $t('explore.title') }}
+        p.text-caption.text-medium-emphasis.mb-2 {{ $t('explore.subtitle') }}
       .d-flex.align-center.gap-2
         //- グリッド / リスト切り替え
         v-btn-toggle(
@@ -17,8 +17,8 @@
           color="primary"
           divided
         )
-          v-btn(value="grid" icon="mdi-view-grid" size="x-small" title="グリッド表示" aria-label="グリッド表示")
-          v-btn(value="list" icon="mdi-view-list" size="x-small" title="リスト表示" aria-label="リスト表示")
+          v-btn(value="grid" icon="mdi-view-grid" size="x-small" :title="$t('home.gridView')" :aria-label="$t('home.gridView')")
+          v-btn(value="list" icon="mdi-view-list" size="x-small" :title="$t('home.listView')" :aria-label="$t('home.listView')")
         v-btn(
           icon="mdi-refresh"
           variant="tonal"
@@ -31,7 +31,7 @@
     v-text-field.mt-2(
       v-model="searchQuery"
       prepend-inner-icon="mdi-magnify"
-      placeholder="チャンネル名・楽曲・アーティストで検索..."
+      :placeholder="$t('explore.searchPlaceholder')"
       variant="outlined"
       density="compact"
       rounded="pill"
@@ -46,7 +46,7 @@
         :variant="selectedDomain === 'all' ? 'flat' : 'outlined'"
         size="small"
         @click="selectedDomain = 'all'"
-      ) すべて ({{ stationsStore.recommendedStations.length }})
+      ) {{ $t('explore.all', { count: stationsStore.recommendedStations.length }) }}
 
       v-chip.ml-2(
         v-for="dom in stationsStore.recommendedDomains"
@@ -116,13 +116,13 @@
             //- アルバムアートの下: 曲名・アーティスト・チャンネル情報
             .station-meta-box.pa-3
               //- 1. 曲名（最も大きく太字で表示）
-              .song-title.font-weight-bold.text-truncate(title="曲名")
+              .song-title.font-weight-bold.text-truncate(:title="$t('home.songTitle')")
                 | {{ channel.station.name }}
 
               //- 2. アーティスト名（その下に表示）
-              .song-artist.text-caption.text-medium-emphasis.text-truncate.mt-1(title="アーティスト")
+              .song-artist.text-caption.text-medium-emphasis.text-truncate.mt-1(:title="$t('home.artist')")
                 v-icon.mr-1(size="12") mdi-radio-tower
-                | {{ channel.nowPlaying?.now_playing?.song?.artist ? `${channel.nowPlaying?.now_playing?.song?.artist} - ` : '' }} {{ channel.nowPlaying?.now_playing?.song?.title || '配信中' }}
+                | {{ channel.nowPlaying?.now_playing?.song?.artist ? `${channel.nowPlaying?.now_playing?.song?.artist} - ` : '' }} {{ channel.nowPlaying?.now_playing?.song?.title || $t('home.onAir') }}
 
 
     //- チャンネル一覧（リスト表示）
@@ -163,11 +163,11 @@
           .list-meta-box.flex-grow-1.min-width-0.mx-2
             .d-flex.align-center.gap-2
               span.list-status-dot.mx-2(:class="channel.nowPlaying?.is_online !== false ? 'online' : 'offline'" :title="channel.nowPlaying?.is_online !== false ? 'LIVE' : 'OFFLINE'")
-              .song-title.font-weight-bold.text-truncate(title="曲名")
+              .song-title.font-weight-bold.text-truncate(:title="$t('home.songTitle')")
                 | {{ channel.station.name }}
 
-            .song-artist.text-caption.text-medium-emphasis.text-truncate.mt-1(title="アーティスト")
-              | {{ channel.nowPlaying?.now_playing?.song?.artist ? `${channel.nowPlaying?.now_playing?.song?.artist} - ` : '' }}{{ channel.nowPlaying?.now_playing?.song?.title || '配信中' }}
+            .song-artist.text-caption.text-medium-emphasis.text-truncate.mt-1(:title="$t('home.artist')")
+              | {{ channel.nowPlaying?.now_playing?.song?.artist ? `${channel.nowPlaying?.now_playing?.song?.artist} - ` : '' }}{{ channel.nowPlaying?.now_playing?.song?.title || $t('home.onAir') }}
 
             .d-flex.align-center.gap-2.mt-1.flex-wrap
               .channel-name.text-caption.text-disabled.text-truncate
@@ -191,7 +191,7 @@
               variant="text"
               size="default"
               density="comfortable"
-              :title="isCurrentlyPlaying(channel) && playerStore.isPlaying ? '一時停止' : '再生'"
+              :title="isCurrentlyPlaying(channel) && playerStore.isPlaying ? $t('home.pause') : $t('home.play')"
               @click.stop="togglePlayStation(channel)"
             )
             v-btn(
@@ -200,21 +200,21 @@
               variant="text"
               density="comfortable"
               size="small"
-              :title="isInPlaylist(channel) ? 'プレイリストから削除' : 'プレイリストに追加'"
+              :title="isInPlaylist(channel) ? $t('explore.removeFromPlaylist') : $t('explore.addToPlaylist')"
               @click.stop="togglePlaylist(channel)"
             )
 
     //- 該当なし
     .empty-state.text-center.py-12(v-else)
       v-icon(size="64" color="medium-emphasis" icon="mdi-radio-tower-off")
-      h3.text-h6.mt-3 チャンネルが見つかりませんでした
-      p.text-caption.text-medium-emphasis 検索条件を変更するか、再読み込みをお試しください。
+      h3.text-h6.mt-3 {{ $t('explore.notFound') }}
+      p.text-caption.text-medium-emphasis {{ $t('explore.notFoundText') }}
       v-btn.mt-4(
         color="primary"
         variant="tonal"
         prepend-icon="mdi-refresh"
         @click="refresh"
-      ) 再読み込み
+      ) {{ $t('explore.reload') }}
 </template>
 
 <script setup lang="ts">
@@ -226,8 +226,12 @@ import { usePlayerStore } from '@/stores/player'
 import { useSettingsStore } from '@/stores/settings'
 import type { ChannelItem } from '@/types/azuracast'
 import { getChannelArtUrl } from '@/utils/azuracast'
+import Setup from '@/js/setup'
 
 const router = useRouter()
+const { t } = useI18n()
+Setup.setTitle('explore.title')
+Setup.setDescription('explore.description')
 const stationsStore = useStationsStore()
 const playerStore = usePlayerStore()
 const settingsStore = useSettingsStore()
@@ -299,12 +303,12 @@ async function togglePlaylist(channel: ChannelItem) {
   if (isInPlaylist(channel)) {
     stationsStore.removeFromPlaylist(channel.id)
     await Toast.show({
-      text: `${channel.station.name} をプレイリストから削除しました`,
+      text: t('player.playlistRemoved', { name: channel.station.name }),
     })
   } else {
     stationsStore.addToPlaylist(channel)
     await Toast.show({
-      text: `${channel.station.name} をプレイリストに追加しました`,
+      text: t('player.playlistAdded', { name: channel.station.name }),
     })
   }
 }

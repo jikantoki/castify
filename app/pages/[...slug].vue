@@ -17,7 +17,7 @@ v-card.notfound-page-root(
     v-btn(
       :icon="soundEnabled ? 'mdi-volume-high' : 'mdi-volume-off'"
       variant="text"
-      :title="soundEnabled ? '効果音: ON' : '効果音: OFF'"
+      :title="soundEnabled ? $t('errorPage.soundOn') : $t('errorPage.soundOff')"
       @click="toggleSound"
     )
 
@@ -25,7 +25,7 @@ v-card.notfound-page-root(
     v-btn(
       icon="mdi-home-outline"
       variant="text"
-      title="トップページ"
+      :title="$t('errorPage.top')"
       @click="goToHome"
     )
 
@@ -48,13 +48,13 @@ v-card.notfound-page-root(
           span STATUS_404 // SIGNAL_TERMINATED
 
       //- タイトル & 説明
-      h1.error-title ページが見つかりませんでした (404)
+      h1.error-title {{ $t('notFound.heading') }}
       p.error-description
-        | システムが指定のルート（
+        | {{ $t('notFound.descPre') }}
         span.path-highlight {{ currentPath }}
-        | ）を探索しましたが、対象のリソースが存在しませんでした。
+        | {{ $t('notFound.descPost') }}
         br.d-none.d-sm-inline
-        | URLが変更されたか、ページが削除された可能性があります。
+        | {{ $t('notFound.descNote') }}
 
       //- ターミナル風自己診断コンソール
       .terminal-card
@@ -63,7 +63,7 @@ v-card.notfound-page-root(
             span.term-btn.red
             span.term-btn.yellow
             span.term-btn.green
-          span.terminal-title DIAGNOSTIC_CONSOLE // 自動診断システム
+          span.terminal-title DIAGNOSTIC_CONSOLE // {{ $t('errorPage.console') }}
           span.terminal-status(:class="{ scanning: isScanning }")
             v-icon(size="14" :icon="isScanning ? 'mdi-loading mdi-spin' : 'mdi-check-circle'")
             | {{ isScanning ? 'SCANNING...' : 'SYSTEM_READY' }}
@@ -83,8 +83,8 @@ v-card.notfound-page-root(
             :loading="isScanning"
             @click="triggerReScan"
           )
-            | 周波数を再探査 (RE-SCAN)
-          span.terminal-hint ※探査レーダーを再照射して別タイムラインの痕跡を検索します
+            | {{ $t('errorPage.rescan') }}
+          span.terminal-hint {{ $t('errorPage.rescanHint') }}
 
       //- プライマリアクションボタングループ
       .primary-actions
@@ -96,7 +96,7 @@ v-card.notfound-page-root(
           color="primary"
           @click="goToHome"
         )
-          span.btn-text ホームへ帰還
+          span.btn-text {{ $t('errorPage.home') }}
           v-icon.ml-2(size="18") mdi-arrow-right
 
         v-btn.action-btn.btn-back(
@@ -106,13 +106,13 @@ v-card.notfound-page-root(
           prepend-icon="mdi-arrow-left"
           @click="handleBack"
         )
-          span.btn-text 直前のページへ戻る
+          span.btn-text {{ $t('errorPage.back') }}
 
       //- クイックワープセクション（正常稼働中の主要セクター）
       .quick-nav-section
         .section-heading
           v-icon(size="16" color="primary") mdi-compass-outline
-          span.heading-text クイックワープ // 正常稼働中の主要セクター
+          span.heading-text {{ $t('errorPage.quickWarp') }}
         
         .warp-grid
           .warp-card(
@@ -136,6 +136,7 @@ import { useSettingsStore } from '@/stores/settings'
 // ================= ルーティング & ストア =================
 const router = useRouter()
 const route = useRoute()
+const { t } = useI18n()
 const settings = useSettingsStore()
 
 // HTTP 404 レスポンスコード設定 (SSR用)
@@ -146,7 +147,7 @@ if (event) {
 
 // ページメタデータ
 useHead({
-  title: '404 - 存在しない周波数 | Castify',
+  title: () => t('notFound.title'),
   meta: [
     {
       name: 'description',
@@ -162,10 +163,10 @@ const currentPath = computed(() => {
 })
 
 // クイックワープリンク一覧
-const quickLinks = [
+const quickLinks = computed(() => [
   {
-    title: 'ホーム',
-    description: 'トップ画面へ戻る',
+    title: t('notFound.home'),
+    description: t('notFound.homeDesc'),
     path: '/',
     icon: 'mdi-home',
     color: '#00dc82',
@@ -173,29 +174,29 @@ const quickLinks = [
   },
   {
     title: 'About',
-    description: '機能紹介・技術スタック・製作者情報',
+    description: t('notFound.aboutDesc'),
     path: '/about',
     icon: 'mdi-information-outline',
     color: '#38bdf8',
     bg: 'rgba(56, 189, 248, 0.15)',
   },
   {
-    title: '設定',
-    description: 'テーマ・通知・開発者オプション',
+    title: t('notFound.settings'),
+    description: t('notFound.settingsDesc'),
     path: '/settings',
     icon: 'mdi-cog-outline',
     color: '#a855f7',
     bg: 'rgba(168, 85, 247, 0.15)',
   },
   {
-    title: 'QRコードスキャナー',
-    description: 'カメラによるQRコード読み取り',
+    title: t('notFound.qr'),
+    description: t('notFound.qrDesc'),
     path: '/qrcode',
     icon: 'mdi-qrcode-scan',
     color: '#f59e0b',
     bg: 'rgba(245, 158, 11, 0.15)',
   },
-]
+])
 
 // ================= サウンド効果 (Web Audio API) =================
 const soundEnabled = ref(true)
@@ -299,21 +300,21 @@ const initializeLogs = () => {
     addLog('[WARN]', 'STATUS_404: RESPONSE TIMEOUT / NO CARRIER', 'warn')
   }, 220)
   setTimeout(() => {
-    addLog('[ERR]', 'TARGET SECTOR VACANT: ページが存在しません', 'error')
+    addLog('[ERR]', t('errorPage.logVacant'), 'error')
     addLog(
       '[SUGGEST]',
-      'ナビゲーションバーまたはホームボタンから主要セクターへ移動してください',
+      t('notFound.suggest'),
       'success',
     )
   }, 500)
 }
 
 const scanResponses = [
-  '探査波を再照射中... 全サブバンドで応答シグナルなし。',
-  '時空座標を再計算中... 対象オブジェクトは事象の地平面を超えました。',
-  '並行宇宙 (Timeline-Beta) を検索中... 該当データは消失しています。',
-  '量子ノイズ 99.8% を検出。物理リンクは完全に切断されています。',
-  '救難ビーコン応答: "ホームベースへの帰還を推奨"',
+  'errorPage.scan1',
+  'errorPage.scan2',
+  'errorPage.scan3',
+  'errorPage.scan4',
+  'notFound.scan5',
 ]
 
 const triggerReScan = () => {
@@ -332,12 +333,12 @@ const triggerReScan = () => {
     if (count >= 3) {
       clearInterval(interval)
       const randomAnswer =
-        scanResponses[Math.floor(Math.random() * scanResponses.length)]
+        t(scanResponses[Math.floor(Math.random() * scanResponses.length)] as string)
       setTimeout(() => {
         addLog('[RESULT]', randomAnswer, 'warn')
         addLog(
           '[SYS]',
-          '再探査完了: ホームまたはナビゲーションバーよりご移動ください。',
+          t('errorPage.rescanDone'),
           'success',
         )
         isScanning.value = false

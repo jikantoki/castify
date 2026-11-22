@@ -11,7 +11,7 @@ v-dialog(
     v-card-title.d-flex.align-center.justify-space-between.py-3.px-4.border-b
       .d-flex.align-center.gap-2
         v-icon(color="primary" icon="mdi-radio-tower")
-        span.font-weight-bold.text-subtitle-1 チャンネル・配信詳細情報
+        span.font-weight-bold.text-subtitle-1 {{ $t('stationDetail.title') }}
       v-btn(
         icon="mdi-close"
         variant="text"
@@ -28,16 +28,16 @@ v-dialog(
     )
       v-tab(value="now")
         v-icon.mr-1(size="18") mdi-broadcast
-        | 配信中
+        | {{ $t('stationDetail.tabNow') }}
       v-tab(value="next")
         v-icon.mr-1(size="18") mdi-skip-next-circle
-        | 次の配信
+        | {{ $t('stationDetail.tabNext') }}
       v-tab(value="history")
         v-icon.mr-1(size="18") mdi-history
-        | 履歴
+        | {{ $t('stationDetail.tabHistory') }}
       v-tab(value="info")
         v-icon.mr-1(size="18") mdi-information-outline
-        | 局情報
+        | {{ $t('stationDetail.tabInfo') }}
 
     //- コンテンツ
     v-card-text.pa-4.modal-body(style="max-height: 75vh; overflow-y: auto;max-width: 100dvw;")
@@ -54,8 +54,8 @@ v-dialog(
               density="comfortable"
               prepend-icon="mdi-record-rec"
             )
-              .font-weight-bold 生放送中！
-              .text-caption 配信者: {{ liveInfo.streamer_name || 'DJ' }}
+              .font-weight-bold {{ $t('stationDetail.live') }}
+              .text-caption {{ $t('stationDetail.streamer', { name: liveInfo.streamer_name || 'DJ' }) }}
 
             //- 現在の曲カード
             .d-flex.align-center.gap-4.mb-4.pa-3.rounded-lg.bg-surface-variant(style="background: rgba(var(--v-theme-on-surface), 0.2);")
@@ -66,28 +66,28 @@ v-dialog(
                 )
               .flex-grow-1(style="min-width: 0;")
                 .text-caption.text-primary.font-weight-bold NOW PLAYING
-                .text-h6.font-weight-bold.text-truncate(style="overflow: hidden") {{ currentSong.title || 'タイトルなし' }}
-                .text-subtitle-2.text-medium-emphasis.text-truncate(style="overflow: hidden") {{ currentSong.artist || 'アーティスト不明' }}
+                .text-h6.font-weight-bold.text-truncate(style="overflow: hidden") {{ currentSong.title || $t('stationDetail.noTitle') }}
+                .text-subtitle-2.text-medium-emphasis.text-truncate(style="overflow: hidden") {{ currentSong.artist || $t('stationDetail.unknownArtist') }}
                 .text-caption.text-disabled.text-truncate(v-if="currentSong.album" style="overflow: hidden;") {{ currentSong.album }}
 
             //- 詳細スペックリスト
             v-list(density="compact" lines="one" bg-color="transparent")
               v-list-item(prepend-icon="mdi-music-box-outline")
-                v-list-item-title ジャンル
+                v-list-item-title {{ $t('stationDetail.genre') }}
                 template(#append)
-                  span.text-caption.text-medium-emphasis(style="max-width: 50vw; max-height: 8em; overflow: auto;") {{ currentSong.genre || '未設定' }}
+                  span.text-caption.text-medium-emphasis(style="max-width: 50vw; max-height: 8em; overflow: auto;") {{ currentSong.genre || $t('stationDetail.notSet') }}
               v-list-item(prepend-icon="mdi-account-group-outline")
-                v-list-item-title リスナー数
+                v-list-item-title {{ $t('stationDetail.listeners') }}
                 template(#append)
-                  v-chip(size="x-small" color="primary" variant="flat") {{ listeners.current }} 人
+                  v-chip(size="x-small" color="primary" variant="flat") {{ $t('stationDetail.listenerCount', { count: listeners.current }) }}
               v-list-item(prepend-icon="mdi-timer-sand")
-                v-list-item-title 再生時間
+                v-list-item-title {{ $t('stationDetail.playTime') }}
                 template(#append)
                   span.text-caption.font-mono {{ formatDuration(currentSongItem?.elapsed || 0) }} / {{ formatDuration(currentSongItem?.duration || 0) }}
 
             //- 歌詞（もしあれば）
             .lyrics-box.mt-4(v-if="currentSong.lyrics")
-              .text-subtitle-2.font-weight-bold.mb-2 歌詞
+              .text-subtitle-2.font-weight-bold.mb-2 {{ $t('stationDetail.lyrics') }}
               .lyrics-content.pa-3.rounded.bg-surface-variant.text-body-2(style="white-space: pre-wrap;")
                 | {{ currentSong.lyrics }}
 
@@ -95,7 +95,7 @@ v-dialog(
         v-window-item(value="next")
           .next-playing-tab
             .mb-3.text-caption.text-medium-emphasis
-              | AzuraCastのキューに基づき、次に再生が予定されている楽曲です。
+              | {{ $t('stationDetail.nextDesc') }}
 
             div(v-if="nextSong")
               .d-flex.align-center.gap-4.pa-3.rounded-lg.bg-surface-variant.mb-4(style="background: rgba(var(--v-theme-on-surface), 0.2);")
@@ -109,32 +109,32 @@ v-dialog(
                   .text-subtitle-1.font-weight-bold.text-truncate {{ nextSong.title }}
                   .text-body-2.text-medium-emphasis.text-truncate {{ nextSong.artist }}
                   .text-caption.text-disabled(v-if="playingNextItem?.duration")
-                    | 長さ: {{ formatDuration(playingNextItem.duration) }}
+                    | {{ $t('stationDetail.length', { time: formatDuration(playingNextItem.duration) }) }}
 
               v-list(density="compact" bg-color="transparent")
                 v-list-item(v-if="nextSong.album" prepend-icon="mdi-album")
-                  v-list-item-title アルバム
+                  v-list-item-title {{ $t('stationDetail.album') }}
                   template(#append)
                     span.text-caption {{ nextSong.album }}
                 v-list-item(v-if="nextSong.genre" prepend-icon="mdi-tag-outline")
-                  v-list-item-title ジャンル
+                  v-list-item-title {{ $t('stationDetail.genre') }}
                   template(#append)
                     span.text-caption(style="max-width: 50vw; max-height: 8em; overflow: auto;")  {{ nextSong.genre }}
                 v-list-item(v-if="playingNextItem?.playlist" prepend-icon="mdi-playlist-music")
-                  v-list-item-title プレイリスト
+                  v-list-item-title {{ $t('stationDetail.playlist') }}
                   template(#append)
                     span.text-caption {{ playingNextItem.playlist }}
 
             div.text-center.py-8(v-else)
               v-icon(size="48" color="medium-emphasis" icon="mdi-help-circle-outline")
-              p.text-body-2.text-medium-emphasis.mt-2 次の配信内容は未定、または設定されていません
+              p.text-body-2.text-medium-emphasis.mt-2 {{ $t('stationDetail.noNext') }}
 
         //- 3. 過去の配信履歴 (history)
         v-window-item(value="history")
           .history-tab
             .d-flex.align-center.justify-space-between.mb-2
-              span.text-caption.text-medium-emphasis 最近再生された楽曲（直近）
-              span.text-caption.text-medium-emphasis {{ songHistory.length }} 件
+              span.text-caption.text-medium-emphasis {{ $t('stationDetail.recent') }}
+              span.text-caption.text-medium-emphasis {{ $t('stationDetail.count', { count: songHistory.length }) }}
 
             div(v-if="songHistory.length > 0")
               v-list(lines="two" density="comfortable" bg-color="transparent")
@@ -146,16 +146,16 @@ v-dialog(
                     v-avatar(size="44" rounded="md")
                       v-img(:src="item.song?.art || '/thumbnail.jpg'" cover)
                   v-list-item-title.font-weight-medium.text-truncate
-                    | {{ item.song?.title || 'タイトル不明' }}
+                    | {{ item.song?.title || $t('stationDetail.unknownTitle') }}
                   v-list-item-subtitle.text-truncate
-                    | {{ item.song?.artist || 'アーティスト不明' }}
+                    | {{ item.song?.artist || $t('stationDetail.unknownArtist') }}
                   template(#append)
                     .text-right
                       .text-caption.text-medium-emphasis {{ formatTime(item.played_at) }}
                       .text-caption.text-disabled(v-if="item.duration") {{ formatDuration(item.duration) }}
             div.text-center.py-8(v-else)
               v-icon(size="48" color="medium-emphasis" icon="mdi-history")
-              p.text-body-2.text-medium-emphasis.mt-2 再生履歴はありません
+              p.text-body-2.text-medium-emphasis.mt-2 {{ $t('stationDetail.noHistory') }}
 
         //- 4. ステーション情報 (info)
         v-window-item(value="info")
@@ -164,11 +164,11 @@ v-dialog(
               v-avatar(size="64" color="primary" variant="tonal" class="mb-2")
                 v-icon(size="36") mdi-radio-tower
               h3.text-h6.font-weight-bold {{ station.name }}
-              p.text-caption.text-medium-emphasis {{ station.description || '説明文はありません' }}
+              p.text-caption.text-medium-emphasis {{ station.description || $t('stationDetail.noDescription') }}
 
             v-list(density="compact" bg-color="transparent")
               v-list-item(prepend-icon="mdi-web")
-                v-list-item-title 配信元ドメイン
+                v-list-item-title {{ $t('stationDetail.domain') }}
                 template(#append)
                   a.text-caption.text-primary.text-decoration-none(
                     :href="domain"
@@ -176,25 +176,25 @@ v-dialog(
                     rel="noopener noreferrer"
                   ) {{ domain }}
               v-list-item(v-if="station.public_player_url" prepend-icon="mdi-open-in-new")
-                v-list-item-title 公開プレイヤー
+                v-list-item-title {{ $t('stationDetail.publicPlayer') }}
                 template(#append)
                   a.text-caption.text-primary.text-decoration-none(
                     :href="station.public_player_url"
                     target="_blank"
                     rel="noopener noreferrer"
-                  ) リンクを開く
+                  ) {{ $t('stationDetail.openLink') }}
               v-list-item(prepend-icon="mdi-tune-vertical")
-                v-list-item-title フロントエンド / バックエンド
+                v-list-item-title {{ $t('stationDetail.frontBack') }}
                 template(#append)
                   span.text-caption {{ station.frontend }} / {{ station.backend }}
               v-list-item(prepend-icon="mdi-clock-outline")
-                v-list-item-title タイムゾーン
+                v-list-item-title {{ $t('stationDetail.timezone') }}
                 template(#append)
                   span.text-caption {{ station.timezone || 'Asia/Tokyo' }}
 
             //- マウントポイント一覧
             .mt-4(v-if="station.mounts && station.mounts.length > 0")
-              .text-subtitle-2.font-weight-bold.mb-2 マウントポイント (音質)
+              .text-subtitle-2.font-weight-bold.mb-2 {{ $t('stationDetail.mounts') }}
               v-chip.mr-2.mb-2(
                 v-for="mount in station.mounts"
                 :key="mount.id"
@@ -210,7 +210,7 @@ v-dialog(
         color="primary"
         variant="tonal"
         @click="close"
-      ) 閉じる
+      ) {{ $t('common.close') }}
 </template>
 
 <script setup lang="ts">

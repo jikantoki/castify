@@ -4,7 +4,7 @@ v-card(
   :class="settings.hidden.isAndroid15OrHigher ? 'top-android-15-or-higher' : ''"
 )
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") 設定
+    p.ml-2(style="font-size: 1.3em") {{ $t('settings.title') }}
     v-spacer
     v-btn(
       variant="text"
@@ -21,8 +21,8 @@ v-card(
         .icon
           v-icon mdi-palette-outline
         .text
-          p.title 外観
-          p.description テーマ（ライト / ダーク / システム）、言語
+          p.title {{ $t('settings.appearance') }}
+          p.description {{ $t('settings.appearanceDesc') }}
 
       //- 2. 通知
       .setting-item(
@@ -32,8 +32,8 @@ v-card(
         .icon
           v-icon mdi-bell-outline
         .text
-          p.title 通知
-          p.description Web Push通知、プッシュ通知設定
+          p.title {{ $t('settings.notification') }}
+          p.description {{ $t('settings.notificationDesc') }}
 
       //- 3. チュートリアル
       .setting-item(
@@ -43,8 +43,8 @@ v-card(
         .icon
           v-icon mdi-school-outline
         .text
-          p.title チュートリアル
-          p.description アプリの使い方・基本操作ガイド
+          p.title {{ $t('settings.tutorial') }}
+          p.description {{ $t('settings.tutorialDesc') }}
 
       //- 4. About
       .setting-item(
@@ -54,8 +54,8 @@ v-card(
         .icon
           v-icon mdi-information-outline
         .text
-          p.title About
-          p.description バージョン、技術スタック、製作者情報
+          p.title {{ $t('settings.about') }}
+          p.description {{ $t('settings.aboutDesc') }}
 
       //- 5. 利用規約
       .setting-item(
@@ -65,8 +65,8 @@ v-card(
         .icon
           v-icon mdi-file-document-outline
         .text
-          p.title 利用規約
-          p.description サービスの利用条件
+          p.title {{ $t('settings.terms') }}
+          p.description {{ $t('settings.termsDesc') }}
 
       //- 6. プライバシーポリシー
       .setting-item(
@@ -76,8 +76,8 @@ v-card(
         .icon
           v-icon mdi-shield-lock-outline
         .text
-          p.title プライバシーポリシー
-          p.description 個人情報の取り扱いについて
+          p.title {{ $t('settings.privacy') }}
+          p.description {{ $t('settings.privacyDesc') }}
 
       //- 7. 開発者オプション
       .setting-item(
@@ -90,8 +90,8 @@ v-card(
         )
           v-icon mdi-bug-outline
         .text
-          p.title 開発者オプション
-          p.description Android 15ステータスバー切り欠き設定など
+          p.title {{ $t('settings.developer') }}
+          p.description {{ $t('settings.developerDesc') }}
 
       //- 7. アカウント・ログイン関連
       //.setting-item(
@@ -104,8 +104,8 @@ v-card(
         )
           v-icon mdi-account-circle-outline
         .text
-          p.title ログイン
-          p.description アカウントでログイン
+          p.title {{ $t('settings.login') }}
+          p.description {{ $t('settings.loginDesc') }}
 
       //.setting-item(
         v-else
@@ -117,8 +117,8 @@ v-card(
         )
           v-icon mdi-shield-account-outline
         .text
-          p.title プロフィール編集 ({{ myProfile.userId }})
-          p.description プロフィール情報の確認・編集
+          p.title {{ $t('settings.editProfile', { id: myProfile.userId }) }}
+          p.description {{ $t('settings.editProfileDesc') }}
 
       .setting-item(
         v-if="!myProfile.guest"
@@ -128,8 +128,8 @@ v-card(
         .icon(style="background: rgba(var(--v-theme-error), 1); color: white;")
           v-icon mdi-logout
         .text
-          p.title ログアウト
-          p.description ログアウトしてゲスト状態に戻ります
+          p.title {{ $t('settings.logout') }}
+          p.description {{ $t('settings.logoutDesc') }}
 
       .my-16
 
@@ -139,21 +139,21 @@ v-dialog(
   max-width="400"
 )
   v-card(style="border-radius: 16px;")
-    v-card-title(class="headline font-weight-bold") ログアウトしますか？
-    v-card-text ログアウトするとセッションが解除され、ゲスト状態に戻ります。
+    v-card-title(class="headline font-weight-bold") {{ $t('settings.logoutConfirmTitle') }}
+    v-card-text {{ $t('settings.logoutConfirmText') }}
     v-card-actions
       v-spacer
       v-btn(
         variant="text"
         @click="logoutDialog = false"
-      ) キャンセル
+      ) {{ $t('common.cancel') }}
       v-btn(
         variant="flat"
         color="error"
         append-icon="mdi-logout"
         :loading="loggingOut"
         @click="logout"
-      ) ログアウト
+      ) {{ $t('settings.logout') }}
 </template>
 
 <script lang="ts">
@@ -183,11 +183,11 @@ export default {
     }
   },
   setup() {
-    Setup.setTitle('設定')
-    Setup.setDescription('設定ページです')
+    Setup.setTitle('settings.title')
+    Setup.setDescription('settings.description')
   },
   mounted() {
-    this.setTitle('設定')
+    this.setTitle('settings.title')
   },
   methods: {
     logoutRequest() {
@@ -198,10 +198,10 @@ export default {
       try {
         await logoutAccountFromPHP()
         this.logoutDialog = false
-        await Toast.show({ text: 'ログアウトしました' })
+        await Toast.show({ text: this.$t('settings.loggedOut') })
         this.$router.push('/')
       } catch (e: any) {
-        await Toast.show({ text: e.message || 'ログアウトに失敗しました' })
+        await Toast.show({ text: e.message || this.$t('settings.logoutFailed') })
       } finally {
         this.loggingOut = false
       }
@@ -219,10 +219,10 @@ export default {
             })
           }
         } catch {
-          await Toast.show({ text: '設定を開けませんでした' })
+          await Toast.show({ text: this.$t('settings.cannotOpenSettings') })
         }
       } else {
-        await Toast.show({ text: '通知設定はブラウザ設定から変更できます' })
+        await Toast.show({ text: this.$t('settings.notificationInBrowser') })
       }
     },
   },

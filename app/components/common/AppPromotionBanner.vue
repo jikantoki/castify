@@ -18,14 +18,14 @@ ClientOnly
           .promo-text-wrap
             .d-flex.align-center.gap-2.flex-wrap
               h3.text-subtitle-1.font-weight-bold.text-truncate
-                | {{ isMobile ? 'Castify 公式Androidアプリ' : 'Castify をデスクトップにインストール' }}
+                | {{ isMobile ? $t('promo.androidTitle') : $t('promo.desktopTitle') }}
               v-chip(
                 size="x-small"
                 color="primary"
                 variant="flat"
               ) {{ isMobile ? 'Google Play' : 'PWA' }}
             p.text-caption.text-medium-emphasis.mt-1.mb-0
-              | {{ isMobile ? 'バックグラウンド再生や通知機能に完全対応。Google Play から公式アプリをダウンロード！' : 'ブラウザ不要でワンクリック起動。より快適にラジオをお楽しみいただけます。' }}
+              | {{ isMobile ? $t('promo.androidText') : $t('promo.desktopText') }}
 
         //- 閉じるボタン
         v-btn(
@@ -33,8 +33,8 @@ ClientOnly
           variant="text"
           density="compact"
           size="small"
-          title="閉じる"
-          aria-label="閉じる"
+          :title="$t('common.close')"
+          :aria-label="$t('common.close')"
           @click="dismiss"
         )
 
@@ -48,7 +48,7 @@ ClientOnly
             size="small"
             prepend-icon="mdi-google-play"
             @click="openAppStore"
-          ) Google Play で入手
+          ) {{ $t('promo.getOnPlay') }}
         template(v-else)
           v-btn(
             color="primary"
@@ -57,7 +57,7 @@ ClientOnly
             size="small"
             prepend-icon="mdi-download"
             @click="triggerPwaInstall"
-          ) アプリをインストール
+          ) {{ $t('promo.install') }}
           v-btn(
             v-if="!pwaInstallPrompt"
             variant="text"
@@ -66,25 +66,25 @@ ClientOnly
             color="secondary"
             prepend-icon="mdi-help-circle-outline"
             @click="showPwaGuide = true"
-          ) インストール方法
+          ) {{ $t('promo.howTo') }}
 
     //- PWA 手動インストール案内ダイアログ
     v-dialog(v-model="showPwaGuide" max-width="420")
       v-card(rounded="xl")
         v-card-title.d-flex.align-center.gap-2.pt-4
           v-icon(color="primary") mdi-laptop
-          span デスクトップアプリの追加方法
+          span {{ $t('promo.guideTitle') }}
         v-card-text.py-3
-          p.text-body-2.mb-3 ブラウザの機能を使って Castify をデスクトップアプリ（PWA）としてインストールできます。
+          p.text-body-2.mb-3 {{ $t('promo.guideText') }}
           v-list(density="compact")
             v-list-item(prepend-icon="mdi-google-chrome")
               v-list-item-title Chrome / Edge
-              v-list-item-subtitle アドレスバー右端の「インストール」アイコンをクリックするか、メニュー（︙）から「Castify をインストール」を選択
+              v-list-item-subtitle {{ $t('promo.chromeHow') }}
             v-list-item(prepend-icon="mdi-apple-safari")
-              v-list-item-title Safari (macOS Sonoma以降)
-              v-list-item-subtitle 「ファイル」メニュー &gt;「Dockに追加...」を選択
+              v-list-item-title {{ $t('promo.safari') }}
+              v-list-item-subtitle {{ $t('promo.safariHow') }}
         v-card-actions.justify-end.pa-4
-          v-btn(color="primary" variant="tonal" rounded="pill" @click="showPwaGuide = false") 閉じる
+          v-btn(color="primary" variant="tonal" rounded="pill" @click="showPwaGuide = false") {{ $t('common.close') }}
 </template>
 
 <script setup lang="ts">

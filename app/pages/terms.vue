@@ -10,7 +10,7 @@ v-card.terms-page-root(
       variant="text"
       @click="handleBack"
     )
-    p.header-title 利用規約
+    p.header-title {{ $t('terms.t001') }}
     v-spacer
     v-btn(
       icon="mdi-share-variant"
@@ -21,7 +21,7 @@ v-card.terms-page-root(
   //- メインスクロールエリア
   v-card-text.terms-page-content(ref="contentContainer")
     .content-wrapper
-      h1.main-title アプリケーション 共通利用規約
+      h1.main-title {{ $t('terms.t002') }}
 
       //- イントロカード
       v-card.intro-card.mb-6(variant="tonal" color="primary")
@@ -29,16 +29,16 @@ v-card.terms-page-root(
           v-icon.mr-3.mt-1(size="28") mdi-shield-check-outline
           div
             p.intro-text
-              | 当サービス運営者（以下「当方」）が提供するアプリケーションやサービス（以下「本サービス」）をご利用いただきありがとうございます。
+              | {{ $t('terms.t003') }}
             p.intro-text.mb-0
-              | 本サービスを皆様に安心・安全にご利用いただくため、利用条件として本利用規約（以下「本規約」）を定めています。ご利用前にご一読ください。
+              | {{ $t('terms.t004') }}
 
       //- 目次カード
       v-card.toc-card.my-4(variant="outlined")
         v-card-item.toc-header.mx-4.my-2(@click="isTocOpen = !isTocOpen")
           template(#prepend)
             v-icon(color="primary") mdi-format-list-bulleted
-          v-card-title.toc-title 目次
+          v-card-title.toc-title {{ $t('terms.t005') }}
           template(#append)
             v-btn(
               variant="text"
@@ -52,57 +52,57 @@ v-card.terms-page-root(
             v-card-text.toc-body
               ul.toc-list
                 li
-                  a.toc-link(@click.prevent="scrollToSection('prohibited')") 1. ざっくり、こういうのはやめてね！（禁止事項）
+                  a.toc-link(@click.prevent="scrollToSection('prohibited')") {{ $t('terms.t006') }}
                 li
-                  a.toc-link(@click.prevent="scrollToSection('trouble')") 2. 何かあった時は（免責・トラブル対応）
+                  a.toc-link(@click.prevent="scrollToSection('trouble')") {{ $t('terms.t007') }}
                 li
-                  a.toc-link(@click.prevent="scrollToSection('violation')") 3. 運営が被害を受けたと認定した場合（違反への対応）
+                  a.toc-link(@click.prevent="scrollToSection('violation')") {{ $t('terms.t008') }}
                 li
-                  a.toc-link(@click.prevent="scrollToSection('privacy')") 4. プライバシーポリシー
+                  a.toc-link(@click.prevent="scrollToSection('privacy')") {{ $t('terms.t009') }}
                 li
-                  a.toc-link(@click.prevent="scrollToSection('changes')") 5. 利用規約の変更
+                  a.toc-link(@click.prevent="scrollToSection('changes')") {{ $t('terms.t010') }}
                 li
-                  a.toc-link(@click.prevent="scrollToSection('contact')") 6. お問い合わせ窓口
+                  a.toc-link(@click.prevent="scrollToSection('contact')") {{ $t('terms.t011') }}
 
       //- 1. ざっくり、こういうのはやめてね！
       section#prohibited.terms-section
-        h2.section-title 1. ざっくり、こういうのはやめてね！
+        h2.section-title {{ $t('terms.t012') }}
         p.section-p
-          | 本サービスのご利用にあたり、以下のような他の方への迷惑となる行為や法律・公序良俗に反する行為は禁止とさせていただきます。
+          | {{ $t('terms.t013') }}
 
         v-card.rule-card.my-3(variant="outlined" style="border: 1px solid rgba(var(--v-theme-on-surface), 0.3)")
           v-list.rule-list(density="comfortable")
             v-list-item
               template(#prepend)
                 v-icon(color="error") mdi-close-circle-outline
-              v-list-item-title 他人の権利を侵害する行為
-              v-list-item-subtitle 著作権・商標権・肖像権・プライバシーの侵害、他者への誹謗中傷や名誉毀損など
+              v-list-item-title {{ $t('terms.t014') }}
+              v-list-item-subtitle {{ $t('terms.t015') }}
             v-divider
             v-list-item
               template(#prepend)
                 v-icon(color="error") mdi-close-circle-outline
-              v-list-item-title 不正アクセスやシステムの妨害行為
-              v-list-item-subtitle サーバーに過度な負荷をかける行為、脆弱性を突く攻撃、不正なスクレイピングなど
+              v-list-item-title {{ $t('terms.t016') }}
+              v-list-item-subtitle {{ $t('terms.t017') }}
             v-divider
             v-list-item
               template(#prepend)
                 v-icon(color="error") mdi-close-circle-outline
-              v-list-item-title 違法なコンテンツの配布や共有
-              v-list-item-subtitle 法令に違反するファイル・情報・画像のアップロードや拡散など
+              v-list-item-title {{ $t('terms.t018') }}
+              v-list-item-subtitle {{ $t('terms.t019') }}
             v-divider
             v-list-item
               template(#prepend)
                 v-icon(color="error") mdi-close-circle-outline
-              v-list-item-title スパム行為や迷惑行為
-              v-list-item-subtitle 広告・宣伝目的の無差別送信、嫌がらせ、なりすましなど
+              v-list-item-title {{ $t('terms.t020') }}
+              v-list-item-subtitle {{ $t('terms.t021') }}
 
       v-divider.my-6
 
       //- 2. 何かあった時は
       section#trouble.terms-section
-        h2.section-title 2. 何かあった時は
+        h2.section-title {{ $t('terms.t022') }}
         p.section-p
-          | サービス利用中にトラブルやご不明点が発生した際、または問題が生じた場合の対応について定めています。
+          | {{ $t('terms.t023') }}
 
         .card-grid.my-3
           v-card.action-card.pa-2(variant="outlined" style="border: 1px solid rgba(var(--v-theme-on-surface), 0.3)")
@@ -110,35 +110,35 @@ v-card.terms-page-root(
               template(#prepend)
                 v-avatar(color="primary" variant="tonal" size="36")
                   v-icon mdi-message-text-fast-outline
-              v-card-title とりあえず連絡してね！
+              v-card-title {{ $t('terms.t024') }}
             v-card-text
-              | なにか不具合やトラブル、気になる点があれば一人で抱え込まずにお問い合わせ窓口からご連絡ください。迅速な状況把握と対応に努めます。
+              | {{ $t('terms.t025') }}
 
           v-card.action-card.mt-3.pa-2(variant="outlined" style="border: 1px solid rgba(var(--v-theme-on-surface), 0.3)")
             v-card-item
               template(#prepend)
                 v-avatar(color="info" variant="tonal" size="36")
                   v-icon mdi-handshake-outline
-              v-card-title IPアドレスの開示は出来るだけ協力するよ！
+              v-card-title {{ $t('terms.t026') }}
             v-card-text
-              | 法令に基づき警察・裁判所・捜査機関等の公的機関から正当な手続きによる要請があった場合、法令の範囲内でIPアドレス等の情報開示に最大限協力します。
+              | {{ $t('terms.t027') }}
 
           v-card.action-card.mt-3.pa-2(variant="outlined" style="border: 1px solid rgba(var(--v-theme-on-surface), 0.3)")
             v-card-item
               template(#prepend)
                 v-avatar(color="warning" variant="tonal" size="36")
                   v-icon mdi-alert-circle-outline
-              v-card-title 余程のことがないと賠償金的なやつは払わないよ！
+              v-card-title {{ $t('terms.t028') }}
             v-card-text
-              | 当社は本サービスの安全性や完全性について最善を尽くしますが、本サービスに起因して生じたいかなる損害についても、当社の故意または重大な過失による場合を除き、原則として損害賠償責任を負いません。
+              | {{ $t('terms.t029') }}
 
       v-divider.my-6
 
       //- 3. 運営が被害を受けたと認定した場合
       section#violation.terms-section
-        h2.section-title 3. 運営が被害を受けたと認定した場合
+        h2.section-title {{ $t('terms.t030') }}
         p.section-p
-          | 悪質な攻撃、業務妨害、他ユーザーへの重大な被害など、運営が看過できない被害を受けたと認定した場合は、以下のような断固とした措置を講じます。
+          | {{ $t('terms.t031') }}
 
         .warning-container.my-3
           v-card.warning-box(variant="tonal" color="error")
@@ -146,35 +146,35 @@ v-card.terms-page-root(
               .d-flex.align-start.mb-3.pa-2
                 v-icon.mr-3.mt-1(color="error") mdi-shield-alert-outline
                 div
-                  h3.warning-heading 常にIPアドレスを保存しているので、それを使って開示請求を試みるよ！
+                  h3.warning-heading {{ $t('terms.t032') }}
                   p.warning-p
-                    | システムのログとしてアクセス時のIPアドレス等を保存しています。悪質な行為が確認された際は、プロバイダ責任制限法等に基づき発信者情報開示請求を行います。
+                    | {{ $t('terms.t033') }}
 
               v-divider.my-2
 
               .d-flex.align-start.my-3.pa-2
                 v-icon.mr-3.mt-1(color="error") mdi-gavel
                 div
-                  h3.warning-heading いけそうなら、民事と刑事で訴訟するかも！
+                  h3.warning-heading {{ $t('terms.t034') }}
                   p.warning-p
-                    | 被害の規模や悪質性に応じて、損害賠償請求（民事訴訟）および警察への被害届提出・刑事告訴の両面から厳正な法的措置を検討・実行します。
+                    | {{ $t('terms.t035') }}
 
               v-divider.my-2
 
               .d-flex.align-start.mt-3.pa-2
                 v-icon.mr-3.mt-1(color="success") mdi-hand-heart-outline
                 div
-                  h3.warning-heading(style="color: rgb(var(--v-theme-success))") その前に謝ってくれたら和解も検討するよ！
+                  h3.warning-heading(style="color: rgb(var(--v-theme-success))") {{ $t('terms.t036') }}
                   p.warning-p
-                    | 大事になる前に非を認め、真摯な謝罪や状況改善を行っていただける場合は、話し合いによる円満な和解も検討します。まずは誠意をもってお話ししましょう。
+                    | {{ $t('terms.t037') }}
 
       v-divider.my-6
 
       //- 4. プライバシーポリシー
       section#privacy.terms-section
-        h2.section-title 4. プライバシーポリシー
+        h2.section-title {{ $t('terms.t009') }}
         p.section-p
-          | 本サービスにおける個人情報の収集・取り扱い方針については、別途定めている「プライバシーポリシー」をご参照ください。
+          | {{ $t('terms.t038') }}
 
         v-card.privacy-jump-card.my-4.pa-4(
           variant="outlined"
@@ -186,8 +186,8 @@ v-card.terms-page-root(
             template(#prepend)
               v-avatar.mr-2(color="primary" variant="flat")
                 v-icon(color="white") mdi-shield-lock-outline
-            v-card-title プライバシーポリシー
-            v-card-subtitle 個人情報の保護・収集・管理方針について
+            v-card-title {{ $t('terms.t039') }}
+            v-card-subtitle {{ $t('terms.t040') }}
             template(#append)
               v-icon(color="primary") mdi-chevron-right
 
@@ -195,19 +195,19 @@ v-card.terms-page-root(
 
       //- 5. 利用規約の変更
       section#changes.terms-section
-        h2.section-title 5. 利用規約の変更
+        h2.section-title {{ $t('terms.t010') }}
         p.section-p
-          | 当社は、法令の改正やサービスの改善等に伴い、必要に応じて本規約を随時変更できるものとします。
+          | {{ $t('terms.t041') }}
         p.section-p
-          | 変更後の本規約は、本ページに掲載された時点より効力を生じるものとします。
+          | {{ $t('terms.t042') }}
 
       v-divider.my-6
 
       //- 6. お問い合わせ窓口
       section#contact.terms-section
-        h2.section-title 6. お問い合わせ窓口
+        h2.section-title {{ $t('terms.t011') }}
         p.section-p
-          | 本規約に関するご質問、サービスに関するトラブル・不具合のご報告、その他お問い合わせは下記メールアドレスまでお願いいたします。
+          | {{ $t('terms.t043') }}
         .contact-box.my-4
           v-btn(
             color="primary"
@@ -238,13 +238,11 @@ export default {
     }
   },
   setup() {
-    Setup.setTitle('利用規約')
-    Setup.setDescription(
-      '当サービス運営者が提供する本サービスの利用規約です。安心・安全にご利用いただくためのルールを定めています。',
-    )
+    Setup.setTitle('terms.t001')
+    Setup.setDescription('terms.description')
   },
   async mounted() {
-    this.setTitle('利用規約')
+    this.setTitle('terms.t001')
 
     // 開発者オプション（ノッチ対応）
     const developerOptions = localStorage.getItem('developerOptions')
@@ -271,15 +269,15 @@ export default {
       const shareUrl = getAppShareUrl('/terms')
       try {
         await Share.share({
-          title: '利用規約',
-          text: '利用規約ページです。',
+          title: this.$t('terms.t001'),
+          text: this.$t('terms.shareText'),
           url: shareUrl,
-          dialogTitle: '共有',
+          dialogTitle: this.$t('about.share'),
         })
       } catch {
         if (navigator.clipboard) {
           await navigator.clipboard.writeText(shareUrl)
-          await Toast.show({ text: 'URLをコピーしました' })
+          await Toast.show({ text: this.$t('about.urlCopied') })
         }
       }
     },

@@ -1,7 +1,7 @@
 <template lang="pug">
 .login(v-if="isShow")
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") ログイン
+    p.ml-2(style="font-size: 1.3em") {{ $t('login.title') }}
     v-spacer
     v-btn(
       variant="text"
@@ -10,8 +10,8 @@
       )
   v-form.center(@submit.prevent)
     img.ma-8(src="/icon.png")
-    p.form-p.text-h6 {{ pageTitle }}
-    p.form-sub.text-caption.text-center.mb-4.opacity-70(v-if="page === 0") アカウントへログインします
+    p.form-p.text-h6 {{ $t(pageTitle) }}
+    p.form-sub.text-caption.text-center.mb-4.opacity-70(v-if="page === 0") {{ $t('login.sub') }}
     v-container
       .error.pa-4.mb-4.relative(v-if="errorMessage")
         v-icon mdi-alert-circle-outline
@@ -23,7 +23,7 @@
       v-text-field(
         v-if="page === 0"
         v-model="userName"
-        label="ユーザーID"
+        :label="$t('login.userId')"
         prepend-inner-icon="mdi-account-outline"
         required
         clearable
@@ -34,7 +34,7 @@
       v-text-field(
         v-if="page === 0"
         v-model="password"
-        label="パスワード"
+        :label="$t('login.password')"
         prepend-inner-icon="mdi-lock-outline"
         :type="showPassword ? 'text' : 'password'"
         :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
@@ -44,13 +44,13 @@
         autocomplete="current-password"
         @keydown.enter="requestToken()"
         )
-      a.forgot-password(v-if="page === 0" href="/password_reset") パスワードをお忘れですか？
+      a.forgot-password(v-if="page === 0" href="/password_reset") {{ $t('login.forgot') }}
       v-text-field(
         v-if="page === 1"
         v-model="token"
         type="phone"
         placeholder="XXX-XXX"
-        label="管理者アクセストークン"
+        :label="$t('login.adminToken')"
         prepend-inner-icon="mdi-key-outline"
         required
         clearable
@@ -63,19 +63,19 @@
           :disabled="!userName || !password"
           :loading="loading"
           ref="submit"
-          ) 認証コード送信
+          ) {{ $t('login.sendCode') }}
         v-btn.round.mr-2(
           v-if="page === 0"
           @click="a('/registar')"
           v-show="!loading"
-          ) 管理者登録
+          ) {{ $t('login.adminRegister') }}
         v-btn.round.submit(
           v-if="page === 1"
           @click="login()"
           :disabled="!token"
           :loading="loadingToken"
           ref="submitToken"
-          ) ログイン
+          ) {{ $t('login.title') }}
 </template>
 
 <script lang="ts">
@@ -97,7 +97,7 @@ export default {
       loadingToken: false,
       errorMessage: '',
       page: 0,
-      pageTitle: '管理者ログイン',
+      pageTitle: 'login.adminLogin',
       myProfile: useMyProfileStore(),
       settings: useSettingsStore(),
     }
@@ -112,11 +112,11 @@ export default {
   },
   setup() {
     //サーバーサイドで仮のタイトルを設定、mountedで言語ごとに再設定する
-    Setup.setTitle('ログイン')
-    Setup.setDescription('アカウント用ログインページ')
+    Setup.setTitle('login.title')
+    Setup.setDescription('login.description')
   },
   mounted() {
-    this.setTitle('ログイン')
+    this.setTitle('login.title')
     if (localStorage.userIdForLogin) {
       this.userName = localStorage.userIdForLogin
     }
@@ -138,19 +138,18 @@ export default {
           if (e.body.status === 'ok') {
             this.page = 1
             this.errorMessage = ''
-            this.pageTitle = 'メールに送信された管理者コードを入力'
+            this.pageTitle = 'login.enterCode'
           } else if (e.body.reason) {
             this.errorMessage = e.body.reason
           } else {
             console.error(e)
-            this.errorMessage = 'ユーザー名またはパスワードが間違っています'
+            this.errorMessage = this.$t('login.wrongPassword')
           }
           this.loading = false
         })
         .catch((error: any) => {
           console.error(error)
-          this.errorMessage =
-            '通信エラーが発生しました。接続を確認してください。'
+          this.errorMessage = this.$t('login.networkError')
           this.loading = false
         })
     },
@@ -171,7 +170,7 @@ export default {
             const now = new URL(window.location.href)
             const profile = await this.getProfile(e.body.id)
             if (!profile) {
-              throw new Error('プロフィールを取得できませんでした')
+              throw new Error(this.$t('login.profileFailed'))
             }
             profile.userToken = e.body.token
             profile.guest = false
@@ -190,15 +189,14 @@ export default {
             this.token = ''
           } else {
             console.error(e.body)
-            this.errorMessage = 'ワンタイムトークンが違います'
+            this.errorMessage = this.$t('login.wrongToken')
             this.token = ''
           }
           this.loadingToken = false
         })
         .catch((error: any) => {
           console.error(error)
-          this.errorMessage =
-            '通信エラーが発生しました。接続を確認してください。'
+          this.errorMessage = this.$t('login.networkError')
           this.loadingToken = false
         })
     },

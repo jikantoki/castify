@@ -204,15 +204,22 @@ export default defineComponent({
     },
     /**
      * いい感じのタイトルを付ける
-     * @param {string} newTitle 新しく付けたいタイトル
+     * @param {string} newTitle 新しく付けたいタイトル（翻訳キーも可。言語切り替え時に自動で再翻訳）
      * @returns 引数に合わせて設定したら0、デフォルトのまま設定したら1
      */
-    setTitle: (newTitle: string) => {
+    setTitle(newTitle: string) {
       const siteName = 'Castify'
       let pageTitle
       let returnCode
-      if (newTitle) {
-        pageTitle = `${newTitle} | ${siteName}`
+      let translated = newTitle
+      try {
+        const i18n = useNuxtApp().$i18n as any
+        if (newTitle && i18n.te(newTitle)) translated = i18n.t(newTitle)
+      } catch {
+        // 翻訳できない場合はそのまま
+      }
+      if (translated) {
+        pageTitle = `${translated} | ${siteName}`
         returnCode = 0
       } else {
         pageTitle = siteName
@@ -328,7 +335,7 @@ export default defineComponent({
       }
     },
     crack() {
-      alert('さてはオメー、ソースコードを見ているな！？！？！？')
+      alert(this.$t('common.crack'))
       return 7_095_110
     },
   },

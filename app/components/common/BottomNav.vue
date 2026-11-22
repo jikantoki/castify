@@ -10,7 +10,7 @@ div
         @click="goTo('/')"
       )
         v-icon {{ isHomeActive ? 'mdi-playlist-music' : 'mdi-playlist-music-outline' }}
-        span プレイリスト
+        span {{ $t('nav.playlist') }}
 
       //- 2. おすすめ
       .nav-btn(
@@ -19,7 +19,7 @@ div
         @click="goTo('/explore')"
       )
         v-icon {{ isExploreActive ? 'mdi-compass' : 'mdi-compass-outline' }}
-        span おすすめ
+        span {{ $t('nav.explore') }}
 
       //- 3. 設定
       .nav-btn(
@@ -28,7 +28,7 @@ div
         @click="goTo('/settings')"
       )
         v-icon {{ isSettingsActive ? 'mdi-cog' : 'mdi-cog-outline' }}
-        span 設定
+        span {{ $t('nav.settings') }}
 
       //- 4. その他
       .nav-btn(
@@ -37,7 +37,7 @@ div
         @click="openOptions"
       )
         v-icon mdi-dots-horizontal
-        span その他
+        span {{ $t('nav.more') }}
 
     .bottom-android-15-or-higher(v-if="settings.hidden.isAndroid15OrHigher")
 
@@ -56,7 +56,7 @@ div
       v-card-actions.dialog-header
         .d-flex.align-center.gap-2.ml-2
           v-icon(color="primary" icon="mdi-radio-tower")
-          p.dialog-title.font-weight-bold ようこそ
+          p.dialog-title.font-weight-bold {{ $t('nav.welcome') }}
         v-spacer
         v-btn.dialog-close-btn(
           icon="mdi-close"
@@ -76,7 +76,7 @@ div
             )
           .account-info
             h2.brand-title Castify
-            p.brand-catchphrase つなぐ、ひろがる、あなただけの電波。
+            p.brand-catchphrase {{ $t('meta.catchphrase') }}
 
         v-divider.my-3
 
@@ -84,70 +84,70 @@ div
         v-list.options-list(density="comfortable")
           v-list-item.item(
             prepend-icon="mdi-playlist-music-outline"
-            title="マイプレイリスト"
-            subtitle="登録したチャンネルの一覧と再生"
+            :title="$t('nav.myPlaylist')"
+            :subtitle="$t('nav.myPlaylistDesc')"
             @click="goTo('/')"
           )
           v-list-item.item(
             prepend-icon="mdi-swap-vertical"
-            title="プレイリストの並び替え・削除"
-            subtitle="チャンネルの順番変更や整理"
+            :title="$t('nav.editPlaylist')"
+            :subtitle="$t('nav.editPlaylistDesc')"
             @click="goTo('/playlist/edit')"
           )
           v-list-item.item(
             prepend-icon="mdi-compass-outline"
-            title="おすすめチャンネル"
-            subtitle="厳選されたラジオ番組"
+            :title="$t('nav.recommended')"
+            :subtitle="$t('nav.recommendedDesc')"
             @click="goTo('/explore')"
           )
           v-list-item.item(
             prepend-icon="mdi-cog-outline"
-            title="アプリ設定"
-            subtitle="テーマ切り替えや動作環境設定"
+            :title="$t('nav.appSettings')"
+            :subtitle="$t('nav.appSettingsDesc')"
             @click="goTo('/settings')"
           )
           v-list-item.item(
             prepend-icon="mdi-school-outline"
-            title="チュートリアル"
-            subtitle="アプリの使い方・基本操作ガイド"
+            :title="$t('nav.tutorial')"
+            :subtitle="$t('nav.tutorialDesc')"
             @click="goTo('/tutorial?from=options')"
           )
           v-list-item.item(
             prepend-icon="mdi-information-outline"
             title="About Castify"
-            subtitle="アプリの機能や技術情報"
+            :subtitle="$t('nav.aboutDesc')"
             @click="goTo('/about')"
           )
           v-list-item.item(
             prepend-icon="mdi-file-document-outline"
-            title="利用規約"
-            subtitle="利用規約を確認 (enoki.xyz)"
+            :title="$t('nav.terms')"
+            :subtitle="$t('nav.termsDesc')"
             @click="openUrl('https://enoki.xyz/terms')"
           )
           v-list-item.item(
             prepend-icon="mdi-shield-lock-outline"
-            title="プライバシーポリシー"
-            subtitle="プライバシーポリシーを確認 (enoki.xyz)"
+            :title="$t('nav.privacy')"
+            :subtitle="$t('nav.privacyDesc')"
             @click="openUrl('https://enoki.xyz/privacy')"
           )
           v-list-item.item(
             prepend-icon="mdi-share-variant-outline"
-            title="アプリをシェア"
-            subtitle="友だちにCastifyを共有"
+            :title="$t('nav.share')"
+            :subtitle="$t('nav.shareDesc')"
             @click="shareSite"
           )
           v-list-item.item(
             v-if="isWeb && isMobileDevice"
             prepend-icon="mdi-google-play"
-            title="公式Androidアプリ"
-            subtitle="Google Play で入手"
+            :title="$t('nav.android')"
+            :subtitle="$t('nav.androidDesc')"
             @click="openUrl('https://play.google.com/store/apps/details?id=xyz.enoki.castify')"
           )
           v-list-item.item(
             v-if="isWeb && !isMobileDevice"
             prepend-icon="mdi-laptop"
-            title="デスクトップ版をインストール"
-            subtitle="PWAアプリとして追加"
+            :title="$t('nav.desktop')"
+            :subtitle="$t('nav.desktopDesc')"
             @click="promptPwaInstall"
           )
 </template>
@@ -162,6 +162,7 @@ import { pwaInstallPrompt, isPwaInstalled } from '@/plugins/pwa-prompt.client'
 import { useSettingsStore } from '@/stores/settings'
 import { useMyProfileStore } from '@/stores/myProfile'
 import { useNavigationStore } from '@/stores/navigation'
+import { stripLocalePrefix } from '@/utils/locale'
 
 export default {
   name: 'BottomNav',
@@ -195,7 +196,8 @@ export default {
       },
     },
     currentPath(): string {
-      return this.$route.path
+      // 英語版 SEO ページ（/en/...）でも同じ判定ができるよう /en を取り除く
+      return stripLocalePrefix(this.$route.path)
     },
     isHomeActive(): boolean {
       return this.currentPath === '/'
@@ -256,27 +258,26 @@ export default {
         pwaInstallPrompt.value = null
       } else {
         await Toast.show({
-          text: 'ブラウザのアドレスバーのインストールボタンから追加できます',
+          text: this.$t('nav.installHint'),
         })
       }
     },
     async shareSite() {
       this.optionsDialog = false
-      const title = 'Castify - つなぐ、ひろがる、あなただけの電波。'
-      const text =
-        'AzuraCastのラジオチャンネルをSpotify風UIで快適に聴ける次世代プレイヤー'
+      const title = this.$t('meta.siteTitle')
+      const text = this.$t('nav.shareText')
       const url = getAppBaseUrl()
       try {
         await Share.share({
           title,
           text,
           url,
-          dialogTitle: 'Castifyをシェア',
+          dialogTitle: this.$t('nav.shareDialogTitle'),
         })
       } catch (e) {
         if (navigator.clipboard) {
           await navigator.clipboard.writeText(url)
-          await Toast.show({ text: 'リンクをコピーしました' })
+          await Toast.show({ text: this.$t('common.copied') })
         }
       }
     },

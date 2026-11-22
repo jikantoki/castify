@@ -4,7 +4,7 @@ v-card(
   :class="settings.hidden.isAndroid15OrHigher ? 'top-android-15-or-higher' : ''"
   )
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") 開発者オプション
+    p.ml-2(style="font-size: 1.3em") {{ $t('developer.title') }}
     v-spacer
     v-btn(
       text
@@ -12,14 +12,14 @@ v-card(
       icon="mdi-close"
       )
   v-card-text(style="height: inherit; overflow-y: auto;")
-    p ここに表示されている設定項目は、一部アプリの再起動が必要なものがあります。
+    p {{ $t('developer.note') }}
     .settings-list
       .setting-item
         .icon
           v-icon mdi-cellphone-settings
         .text
-          p.title ステータスバーの切り欠きを強制変更
-          p.description Android 15以降用の機能でステータスバーの切り欠きを強制的に表示・非表示にします
+          p.title {{ $t('developer.notch') }}
+          p.description {{ $t('developer.notchDesc') }}
       .setting-button-item
         .li(
           v-ripple
@@ -27,21 +27,21 @@ v-card(
           @click="settings.developerOptions.statusBarNotch = 'default'"
         )
           v-icon(size="x-large") mdi-sync
-          p デフォルト
+          p {{ $t('developer.default') }}
         .li(
           v-ripple
           :class="settings.developerOptions.statusBarNotch === 'true' ? 'selected' : null"
           @click="settings.developerOptions.statusBarNotch = 'true'"
         )
           v-icon(size="x-large") mdi-check
-          p 有効
+          p {{ $t('developer.on') }}
         .li(
           v-ripple
           :class="settings.developerOptions.statusBarNotch === 'false' ? 'selected' : null"
           @click="settings.developerOptions.statusBarNotch = 'false'"
         )
           v-icon(size="x-large") mdi-close
-          p 無効
+          p {{ $t('developer.off') }}
       //.setting-item(
         v-ripple
         @click="$router.push('/tutorial')"
@@ -49,8 +49,8 @@ v-card(
         .icon
           v-icon mdi-fit-to-screen-outline
         .text
-          p.title チュートリアルの再表示
-          p.description 初回限定のチュートリアル画面を再度表示
+          p.title {{ $t('developer.tutorial') }}
+          p.description {{ $t('developer.tutorialDesc') }}
       .setting-item(
         v-ripple
         @click="developerOptionLogoutDialog = true"
@@ -60,30 +60,30 @@ v-card(
           )
           v-icon mdi-logout
         .text
-          p.title 開発者オプションの無効化
-          p.description またお会いしましょう！
+          p.title {{ $t('developer.disable') }}
+          p.description {{ $t('developer.disableDesc') }}
       .my-16
 v-dialog(
   v-model="developerOptionLogoutDialog"
   max-width="400"
   )
   v-card
-    v-card-title(class="headline") 開発者オプションを無効化しますか？
+    v-card-title(class="headline") {{ $t('developer.disableConfirm') }}
     v-card-text
-      | 開発者オプションは再度有効にするまで変更できません
+      | {{ $t('developer.disableNote') }}
     v-card-actions
       v-spacer
       v-btn(
         text
         @click="developerOptionLogoutDialog = false"
         append-icon="mdi-close"
-        ) キャンセル
+        ) {{ $t('common.cancel') }}
       v-btn(
         text
         style="background: rgba(var(--v-theme-error), 1); color: white;"
         append-icon="mdi-logout"
         @click="developerOptionLogout"
-        ) 無効化
+        ) {{ $t('developer.disableBtn') }}
 </template>
 
 <script lang="ts">
@@ -101,11 +101,11 @@ export default {
   watch: {},
   setup() {
     //サーバーサイドで仮のタイトルを設定、mountedで言語ごとに再設定する
-    Setup.setTitle('開発者オプション')
-    Setup.setDescription('開発者オプション設定ページです')
+    Setup.setTitle('developer.title')
+    Setup.setDescription('developer.description')
   },
   async mounted() {
-    this.setTitle('開発者オプション')
+    this.setTitle('developer.title')
   },
   methods: {
     developerOptionLogout() {

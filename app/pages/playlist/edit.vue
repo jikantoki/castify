@@ -10,12 +10,12 @@
           density="comfortable"
           class="flex-shrink-0"
           @click="$router.push('/')"
-          title="プレイリストに戻る"
-          aria-label="プレイリストに戻る"
+          :title="$t('playlistEdit.backToPlaylist')"
+          :aria-label="$t('playlistEdit.backToPlaylist')"
         )
         .header-texts.flex-grow-1.min-width-0
-          h1.text-subtitle-1.text-sm-h6.font-weight-bold.text-truncate プレイリストの並び替え・削除
-          p.text-caption.text-medium-emphasis.header-desc 順番の変更や不要なチャンネルの削除を行えます
+          h1.text-subtitle-1.text-sm-h6.font-weight-bold.text-truncate {{ $t('playlistEdit.title') }}
+          p.text-caption.text-medium-emphasis.header-desc {{ $t('playlistEdit.desc') }}
 
       v-btn.flex-shrink-0(
         color="primary"
@@ -24,7 +24,7 @@
         size="small"
         prepend-icon="mdi-check"
         @click="$router.push('/')"
-      ) 完了
+      ) {{ $t('playlistEdit.done') }}
 
   //- メインコンテンツエリア
   .edit-content.px-3.px-sm-4.pb-16
@@ -36,10 +36,10 @@
           color="primary"
           variant="tonal"
           prepend-icon="mdi-playlist-music"
-        ) 全 {{ stationsStore.playlist.length }} チャンネル
+        ) {{ $t('playlistEdit.total', { count: stationsStore.playlist.length }) }}
       .text-caption.text-disabled.hint-text.min-width-0
         v-icon.mr-1(size="14") mdi-information-outline
-        | ドラッグまたは矢印ボタンで順番を移動できます
+        | {{ $t('playlistEdit.hint') }}
 
     //- プレイリストが空の場合
     v-card.empty-card.pa-6.text-center.rounded-xl.mt-4(
@@ -48,16 +48,16 @@
     )
       v-avatar(size="64" color="primary" variant="tonal" class="mb-3")
         v-icon(size="36") mdi-playlist-remove
-      h3.text-h6.font-weight-bold プレイリストにチャンネルがありません
+      h3.text-h6.font-weight-bold {{ $t('playlistEdit.emptyTitle') }}
       p.text-body-2.text-medium-emphasis.mt-2
-        | トップページまたは「おすすめ」からチャンネルを追加してください。
+        | {{ $t('playlistEdit.emptyText') }}
       .mt-4
         v-btn(
           color="primary"
           rounded="pill"
           prepend-icon="mdi-arrow-left"
           @click="$router.push('/')"
-        ) プレイリストへ戻る
+        ) {{ $t('playlistEdit.goBack') }}
 
     //- 並び替えリスト
     .edit-list-container(v-else)
@@ -80,7 +80,7 @@
           .d-flex.align-center.pa-2.pa-sm-3.gap-1.gap-sm-2
             //- ドラッグハンドル
             .drag-handle-wrap.d-flex.align-center.justify-center.cursor-grab.flex-shrink-0(
-              title="ドラッグして並び替え"
+              :title="$t('playlistEdit.drag')"
             )
               v-icon(color="medium-emphasis" size="20") mdi-drag-vertical
 
@@ -130,8 +130,8 @@
                 density="compact"
                 size="small"
                 :disabled="index === 0"
-                title="1つ上へ移動"
-                aria-label="1つ上へ移動"
+                :title="$t('playlistEdit.moveUp')"
+                :aria-label="$t('playlistEdit.moveUp')"
                 @click="moveUp(index)"
               )
               //- 下へ移動ボタン
@@ -141,8 +141,8 @@
                 density="compact"
                 size="small"
                 :disabled="index === stationsStore.playlist.length - 1"
-                title="1つ下へ移動"
-                aria-label="1つ下へ移動"
+                :title="$t('playlistEdit.moveDown')"
+                :aria-label="$t('playlistEdit.moveDown')"
                 @click="moveDown(index)"
               )
               //- 削除ボタン
@@ -152,8 +152,8 @@
                 density="compact"
                 size="small"
                 color="error"
-                title="プレイリストから削除"
-                aria-label="プレイリストから削除"
+                :title="$t('playlistEdit.remove')"
+                :aria-label="$t('playlistEdit.remove')"
                 @click="promptDelete(item)"
               )
 
@@ -165,26 +165,26 @@
     v-card.rounded-xl.pa-4(v-if="targetItem")
       v-card-title.d-flex.align-center.gap-2.pa-0.mb-2
         v-icon(color="error" icon="mdi-delete-alert-outline")
-        span.font-weight-bold プレイリストから削除
+        span.font-weight-bold {{ $t('playlistEdit.remove') }}
       v-card-text.pa-0.my-2
         p.text-body-2
-          | 「
+          | {{ $t('playlistEdit.confirmPrefix') }}
           strong {{ targetItem.station.name }}
-          | 」をマイプレイリストから削除しますか？
+          | {{ $t('playlistEdit.confirmSuffix') }}
         p.text-caption.text-medium-emphasis.mt-1
-          | ※ 削除しても、「おすすめ」やドメインの追加からいつでも再登録できます。
+          | {{ $t('playlistEdit.confirmNote') }}
       v-card-actions.pa-0.mt-4.justify-end
         v-btn(
           variant="text"
           @click="deleteDialog = false"
-        ) キャンセル
+        ) {{ $t('common.cancel') }}
         v-btn(
           color="error"
           variant="flat"
           rounded="pill"
           prepend-icon="mdi-delete"
           @click="executeDelete"
-        ) 削除する
+        ) {{ $t('playlistEdit.deleteBtn') }}
 </template>
 
 <script setup lang="ts">
@@ -194,6 +194,7 @@ import { useStationsStore } from '@/stores/stations'
 import type { ChannelItem } from '@/types/azuracast'
 import { getChannelArtUrl } from '@/utils/azuracast'
 
+const { t } = useI18n()
 const stationsStore = useStationsStore()
 
 onMounted(() => {
@@ -305,7 +306,7 @@ async function executeDelete() {
   deleteDialog.value = false
   targetItem.value = null
   await Toast.show({
-    text: `「${name}」をプレイリストから削除しました`,
+    text: t('playlistEdit.removed', { name }),
   })
 }
 </script>

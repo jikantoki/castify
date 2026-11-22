@@ -1,3 +1,5 @@
+import { tr } from '@/utils/i18n'
+
 export default {
   /**
    * WebPushを許可する仕組み
@@ -27,7 +29,7 @@ export default {
 
         if (permission === 'denied') {
           console.warn(
-            'Push通知が拒否されているようです。ブラウザの設定からPush通知を有効化してください',
+            tr('api.pushDenied'),
           )
           reject(false)
         }

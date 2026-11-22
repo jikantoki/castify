@@ -8,6 +8,7 @@
  * - PHP から `status: 'ok'` 以外が返った場合は Error を throw する
  */
 import { useRuntimeConfig } from '#imports'
+import { tr } from '@/utils/i18n'
 import { useMyProfileStore } from '@/stores/myProfile'
 
 export interface ContentApiResponse<T = any> {
@@ -76,12 +77,12 @@ export async function requestContentApi<T = any>(
     json = JSON.parse(text)
   } catch {
     throw new Error(
-      `サーバーから不正な応答が返されました (HTTP ${res.status}): ${text.slice(0, 200)}`,
+      tr('api.invalidResponse', { status: res.status, body: text.slice(0, 200) }),
     )
   }
   if (!res.ok || json.status !== 'ok') {
     throw new Error(
-      json.reason || json.message || `APIエラー (HTTP ${res.status}, status: ${json.status})`,
+      json.reason || json.message || tr('api.error', { status: res.status, apiStatus: json.status }),
     )
   }
   return json

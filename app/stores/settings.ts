@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import type { LanguageSetting } from '@/utils/locale'
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
@@ -6,8 +7,8 @@ export const useSettingsStore = defineStore('settings', {
     display: {
       /** テーマ */
       theme: 'system' as 'system' | 'light' | 'dark',
-      /** 言語 */
-      language: '日本語' as const,
+      /** 言語（auto = ブラウザ / Android の言語に合わせる。日本語以外は英語） */
+      language: 'auto' as LanguageSetting,
       /** Android等でアプリ起動中に画面をオフにしない */
       keepScreenOn: true,
       /** チャンネル一覧の表示形式 (grid / list) */
@@ -40,7 +41,7 @@ export const useSettingsStore = defineStore('settings', {
       if (!this.display) {
         this.display = {
           theme: 'system',
-          language: '日本語',
+          language: 'auto',
           keepScreenOn: true,
           viewMode: 'grid',
         }

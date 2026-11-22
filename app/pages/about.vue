@@ -45,9 +45,7 @@ export default {
   },
   setup() {
     Setup.setTitle('About')
-    Setup.setDescription(
-      'つなぐ、ひろがる、あなただけの電波。AzuraCastインターネットラジオプレイヤー「Castify」の概要と機能一覧です。',
-    )
+    Setup.setDescription('about.description')
   },
   async mounted() {
     this.setTitle('About')
@@ -76,14 +74,14 @@ export default {
       try {
         await Share.share({
           title: 'About - Castify',
-          text: 'このアプリについて',
+          text: this.$t('about.shareText'),
           url: shareUrl,
-          dialogTitle: '共有',
+          dialogTitle: this.$t('about.share'),
         })
       } catch {
         if (navigator.clipboard) {
           await navigator.clipboard.writeText(shareUrl)
-          await Toast.show({ text: 'URLをコピーしました' })
+          await Toast.show({ text: this.$t('about.urlCopied') })
         }
       }
     },

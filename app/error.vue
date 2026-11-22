@@ -18,7 +18,7 @@ v-app.error-page-app
       v-btn(
         :icon="soundEnabled ? 'mdi-volume-high' : 'mdi-volume-off'"
         variant="text"
-        :title="soundEnabled ? '効果音: ON' : '効果音: OFF'"
+        :title="soundEnabled ? $t('errorPage.soundOn') : $t('errorPage.soundOff')"
         @click="toggleSound"
       )
 
@@ -26,7 +26,7 @@ v-app.error-page-app
       v-btn(
         icon="mdi-home-outline"
         variant="text"
-        title="トップページ"
+        :title="$t('errorPage.top')"
         @click="handleGoHome"
       )
 
@@ -53,7 +53,7 @@ v-app.error-page-app
         p.error-description
           | {{ displaySubtitle }}
           br.d-none.d-sm-inline
-          | 指定座標:
+          | {{ $t('errorPage.coords') }}
           span.path-highlight {{ currentPath }}
 
         //- ターミナル風自己診断コンソール
@@ -63,7 +63,7 @@ v-app.error-page-app
               span.term-btn.red
               span.term-btn.yellow
               span.term-btn.green
-            span.terminal-title DIAGNOSTIC_CONSOLE // 自動診断システム
+            span.terminal-title DIAGNOSTIC_CONSOLE // {{ $t('errorPage.console') }}
             span.terminal-status(:class="{ scanning: isScanning }")
               v-icon(size="14" :icon="isScanning ? 'mdi-loading mdi-spin' : 'mdi-check-circle'")
               | {{ isScanning ? 'SCANNING...' : 'SYSTEM_READY' }}
@@ -83,8 +83,8 @@ v-app.error-page-app
               :loading="isScanning"
               @click="triggerReScan"
             )
-              | 周波数を再探査 (RE-SCAN)
-            span.terminal-hint ※探査レーダーを再照射して別タイムラインの痕跡を検索します
+              | {{ $t('errorPage.rescan') }}
+            span.terminal-hint {{ $t('errorPage.rescanHint') }}
 
         //- プライマリアクションボタングループ
         .primary-actions
@@ -96,7 +96,7 @@ v-app.error-page-app
             color="primary"
             @click="handleGoHome"
           )
-            span.btn-text ホームへ帰還
+            span.btn-text {{ $t('errorPage.home') }}
             v-icon.ml-2(size="18") mdi-arrow-right
 
           v-btn.action-btn.btn-back(
@@ -106,13 +106,13 @@ v-app.error-page-app
             prepend-icon="mdi-arrow-left"
             @click="handleBack"
           )
-            span.btn-text 直前のページへ戻る
+            span.btn-text {{ $t('errorPage.back') }}
 
         //- クイックワープセクション（正常稼働中の主要セクター）
         .quick-nav-section
           .section-heading
             v-icon(size="16" color="primary") mdi-compass-outline
-            span.heading-text クイックワープ // 正常稼働中の主要セクター
+            span.heading-text {{ $t('errorPage.quickWarp') }}
           
           .warp-grid
             .warp-card(
@@ -145,6 +145,7 @@ const props = defineProps<{
 
 const router = useRouter()
 const route = useRoute()
+const { t } = useI18n()
 const settings = useSettingsStore()
 
 // ステータスコード
@@ -156,15 +157,15 @@ const is404 = computed(() => displayStatusCode.value === 404)
 
 // タイトル & 説明文
 const displayTitle = computed(() => {
-  if (is404.value) return '存在しない周波数を受信しました'
-  return '内部回路で量子異常が発生しました'
+  if (is404.value) return t('errorPage.title404')
+  return t('errorPage.title500')
 })
 
 const displaySubtitle = computed(() => {
   if (is404.value) {
-    return 'エノキ電気の量子探査レーダーが指定の座標をスキャンしましたが、応答信号が検出されませんでした。'
+    return t('errorPage.sub404')
   }
-  return 'システム内部で予期せぬ量子エラーが発生しました。コアプロセッサが自動保護モードに移行しています。'
+  return t('errorPage.sub500')
 })
 
 // リクエストされたパス
@@ -176,50 +177,50 @@ const currentPath = computed(() => {
 
 // ページメタデータ
 useHead({
-  title: `${displayStatusCode.value} - ${displayTitle.value} | エノキ電気`,
+  title: () => `${displayStatusCode.value} - ${displayTitle.value} | ${t('errorPage.brand')}`,
   meta: [
     {
       name: 'description',
-      content: 'エノキ電気公式ホームページ - 404 Not Found',
+      content: () => t('errorPage.metaDescription'),
     },
   ],
 })
 
 // クイックワープリンク一覧
-const quickLinks = [
+const quickLinks = computed(() => [
   {
-    title: 'ソフトウェア一覧',
-    description: 'Webツール・ゲーム・実験的アプリ',
+    title: t('errorPage.linkApps'),
+    description: t('errorPage.linkAppsDesc'),
     path: '/apps',
     icon: 'mdi-apps',
     color: '#38bdf8',
     bg: 'rgba(56, 189, 248, 0.15)',
   },
   {
-    title: '音楽ライブラリ',
-    description: 'オリジナル楽曲・アルバム・試聴',
+    title: t('errorPage.linkMusic'),
+    description: t('errorPage.linkMusicDesc'),
     path: '/music',
     icon: 'mdi-music',
     color: '#a855f7',
     bg: 'rgba(168, 85, 247, 0.15)',
   },
   {
-    title: 'プロフィール & 実績',
-    description: 'ときえのき（エノキ電気）の紹介',
+    title: t('errorPage.linkProfile'),
+    description: t('errorPage.linkProfileDesc'),
     path: '/profile',
     icon: 'mdi-account',
     color: '#f43f5e',
     bg: 'rgba(244, 63, 94, 0.15)',
   },
   {
-    title: 'スポンサー',
-    description: 'ご支援いただいている方々のご紹介',
+    title: t('errorPage.linkSponsors'),
+    description: t('errorPage.linkSponsorsDesc'),
     path: '/sponsors',
     icon: 'mdi-handshake-outline',
     color: '#10b981',
     bg: 'rgba(16, 185, 129, 0.15)',
   },
-]
+])
 
 // ================= サウンド効果 (Web Audio API) =================
 const soundEnabled = ref(true)
@@ -330,25 +331,21 @@ const initializeLogs = () => {
     addLog(
       '[ERR]',
       is404.value
-        ? 'TARGET SECTOR VACANT: ページが存在しません'
+        ? t('errorPage.logVacant')
         : 'INTERNAL EXCEPTION DETECTED',
       'error',
     )
     addLog(
       '[SUGGEST]',
-      '下部ナビゲーションバーまたはホームボタンからご移動ください',
+      t('errorPage.logSuggest'),
       'success',
     )
   }, 500)
 }
 
-const scanResponses = [
-  '探査波を再照射中... 全サブバンドで応答シグナルなし。',
-  '時空座標を再計算中... 対象オブジェクトは事象の地平面を超えました。',
-  '並行宇宙 (Timeline-Beta) を検索中... 該当データは消失しています。',
-  '量子ノイズ 99.8% を検出。物理リンクは完全に切断されています。',
-  '救難ビーコン応答: "エノキ電気ホームベースへの帰還を推奨"',
-]
+const scanResponses = ['scan1', 'scan2', 'scan3', 'scan4', 'scan5'].map(
+  (key) => `errorPage.${key}`,
+)
 
 const triggerReScan = () => {
   if (isScanning.value) return
@@ -366,12 +363,12 @@ const triggerReScan = () => {
     if (count >= 3) {
       clearInterval(interval)
       const randomAnswer =
-        scanResponses[Math.floor(Math.random() * scanResponses.length)]
+        t(scanResponses[Math.floor(Math.random() * scanResponses.length)] as string)
       setTimeout(() => {
         addLog('[RESULT]', randomAnswer, 'warn')
         addLog(
           '[SYS]',
-          '再探査完了: ホームまたはナビゲーションバーよりご移動ください。',
+          t('errorPage.rescanDone'),
           'success',
         )
         isScanning.value = false

@@ -10,7 +10,7 @@ v-card.profile-page-root(
       variant="text"
       @click="handleBack"
     )
-    p.header-title プロフィール
+    p.header-title {{ $t('profile.title') }}
     v-spacer
     v-btn(
       icon="mdi-cog-outline"
@@ -25,20 +25,20 @@ v-card.profile-page-root(
         :src="myProfile.icon ? myProfile.icon : '/icon.png'"
         onerror="this.src='/account_default.jpg'"
       )
-      h2.mt-4.font-weight-bold {{ myProfile.name || (myProfile.guest ? 'ゲストユーザー' : 'ユーザー') }}
-      p.text-caption.text-medium-emphasis {{ myProfile.userId ? `@${myProfile.userId}` : 'ログインしていません' }}
+      h2.mt-4.font-weight-bold {{ myProfile.guest ? $t('profile.guestUser') : myProfile.name || $t('profile.user') }}
+      p.text-caption.text-medium-emphasis {{ myProfile.userId ? `@${myProfile.userId}` : $t('profile.notLoggedIn') }}
       v-chip.mt-2(
         v-if="!myProfile.guest"
         size="small"
         color="primary"
         variant="flat"
-      ) {{ myProfile.role === 'admin' ? '管理者' : 'ログイン中' }}
+      ) {{ myProfile.role === 'admin' ? $t('profile.admin') : $t('profile.loggedIn') }}
       v-chip.mt-2(
         v-else
         size="small"
         color="secondary"
         variant="outlined"
-      ) ゲスト
+      ) {{ $t('profile.guest') }}
 
       p.mt-4.user-message(v-if="myProfile.message") {{ myProfile.message }}
 
@@ -49,14 +49,14 @@ v-card.profile-page-root(
           rounded="pill"
           prepend-icon="mdi-account-edit"
           @click="$router.push('/settings/profile')"
-        ) プロフィール編集
+        ) {{ $t('profile.edit') }}
         v-btn(
           v-else
           color="primary"
           rounded="pill"
           prepend-icon="mdi-login"
           @click="$router.push('/login')"
-        ) ログイン
+        ) {{ $t('profile.login') }}
 </template>
 
 <script lang="ts">
@@ -75,11 +75,11 @@ export default {
     }
   },
   setup() {
-    Setup.setTitle('プロフィール')
-    Setup.setDescription('ユーザープロフィール情報です。')
+    Setup.setTitle('profile.title')
+    Setup.setDescription('profile.description')
   },
   mounted() {
-    this.setTitle('プロフィール')
+    this.setTitle('profile.title')
   },
   methods: {
     handleBack() {

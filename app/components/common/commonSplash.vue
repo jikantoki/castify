@@ -3,7 +3,7 @@
   .wait-wrap(style="background:rgb(var(--v-theme-background));")
     img.splash-img(src="/icon.png" alt="App Icon" onerror="this.src='/favicon.ico'")
     p.mt-4.text-h5.font-weight-bold.splash-title Castify
-    p.text-caption.text-medium-emphasis.splash-subtitle つなぐ、ひろがる、あなただけの電波。
+    p.text-caption.text-medium-emphasis.splash-subtitle {{ $t('meta.catchphrase') }}
     .ma-8
     .loading
       v-progress-linear(indeterminate color="primary" rounded height="4")

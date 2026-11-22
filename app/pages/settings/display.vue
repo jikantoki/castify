@@ -4,7 +4,7 @@ v-card(
   :class="settings.hidden.isAndroid15OrHigher ? 'top-android-15-or-higher' : ''"
   )
   v-card-actions
-    p.ml-2(style="font-size: 1.3em") 外観
+    p.ml-2(style="font-size: 1.3em") {{ $t('display.title') }}
     v-spacer
     v-btn(
       text
@@ -17,8 +17,8 @@ v-card(
         .icon
           v-icon mdi-theme-light-dark
         .text
-          p.title テーマ
-          p.description アプリをライトテーマで表示するか、ダークテーマで表示するかが選べます
+          p.title {{ $t('display.theme') }}
+          p.description {{ $t('display.themeDesc') }}
       .setting-button-item.mb-4
         .li(
           v-ripple
@@ -26,28 +26,28 @@ v-card(
           @click="settings.display.theme = 'system'"
           )
           v-icon(size="x-large") mdi-brightness-auto
-          p システム
+          p {{ $t('display.system') }}
         .li(
           v-ripple
           :class="settings.display.theme === 'light' ? 'selected' : null"
           @click="settings.display.theme = 'light'"
           )
           v-icon(size="x-large") mdi-brightness-7
-          p ライト
+          p {{ $t('display.light') }}
         .li(
           v-ripple
           :class="settings.display.theme === 'dark' ? 'selected' : null"
           @click="settings.display.theme = 'dark'"
           )
           v-icon(size="x-large") mdi-brightness-3
-          p ダーク
+          p {{ $t('display.dark') }}
     .settings-list
       .setting-item
         .icon
           v-icon mdi-view-dashboard-outline
         .text
-          p.title チャンネル表示形式
-          p.description プレイリストやおすすめの表示スタイルを切り替えます
+          p.title {{ $t('display.viewMode') }}
+          p.description {{ $t('display.viewModeDesc') }}
       .setting-button-item.mb-4
         .li(
           v-ripple
@@ -55,24 +55,26 @@ v-card(
           @click="settings.setViewMode('grid')"
           )
           v-icon(size="x-large") mdi-view-grid
-          p グリッド
+          p {{ $t('display.grid') }}
         .li(
           v-ripple
           :class="settings.display.viewMode === 'list' ? 'selected' : null"
           @click="settings.setViewMode('list')"
           )
           v-icon(size="x-large") mdi-view-list
-          p リスト
+          p {{ $t('display.list') }}
     .settings-list
       .setting-item
         .icon
           v-icon mdi-translate-variant
         .text
-          p.title 言語
-          p.description Switch language
+          p.title {{ $t('display.language') }}
+          p.description {{ $t('display.languageDesc') }}
       v-select(
         label="Language"
-        :items="['日本語']"
+        :items="languageItems"
+        item-title="title"
+        item-value="value"
         v-model="settings.display.language"
       )
     .settings-list.mt-4
@@ -81,9 +83,9 @@ v-card(
           v-icon mdi-cellphone-lock
         .text
           .d-flex.align-center.gap-2
-            p.title 画面の常時点灯 (スリープ防止)
+            p.title {{ $t('display.keepScreenOn') }}
             v-chip(size="x-small" color="primary" variant="flat") Android
-          p.description アプリ起動中に画面が自動消灯・スリープするのを防止します
+          p.description {{ $t('display.keepScreenOnDesc') }}
       v-switch(
         v-model="settings.display.keepScreenOn"
         color="primary"
@@ -106,6 +108,16 @@ export default {
     return {
       settings: useSettingsStore(),
     }
+  },
+  computed: {
+    /** 言語の選択肢（言語名はそれぞれの言語で表記） */
+    languageItems(): { title: string; value: string }[] {
+      return [
+        { title: this.$t('display.languageAuto'), value: 'auto' },
+        { title: '日本語', value: 'ja' },
+        { title: 'English', value: 'en' },
+      ]
+    },
   },
   watch: {
     settings: {
@@ -152,11 +164,11 @@ export default {
   },
   setup() {
     //サーバーサイドで仮のタイトルを設定、mountedで言語ごとに再設定する
-    Setup.setTitle('外観')
-    Setup.setDescription('外観設定ページです')
+    Setup.setTitle('display.title')
+    Setup.setDescription('display.description')
   },
   async mounted() {
-    this.setTitle('外観')
+    this.setTitle('display.title')
   },
 }
 </script>

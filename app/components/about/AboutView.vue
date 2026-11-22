@@ -28,13 +28,13 @@
     )
       v-tab(value="features")
         v-icon(start) mdi-star-outline
-        | 主な特徴
+        | {{ $t('about.tabFeatures') }}
       v-tab(value="tech")
         v-icon(start) mdi-code-tags
-        | 技術スタック
+        | {{ $t('about.tabTech') }}
       v-tab(value="creators")
         v-icon(start) mdi-account-group-outline
-        | 製作者情報
+        | {{ $t('about.tabCreators') }}
 
   //- ================= タブコンテンツ =================
   .tab-content-area
@@ -43,14 +43,14 @@
       .content-card
         .card-header
           v-icon(color="primary") mdi-text-box-outline
-          h3 概要
+          h3 {{ $t('about.overview') }}
         .bio-text
           p {{ templateInfo.description }}
 
       .content-card
         .card-header
           v-icon(color="primary") mdi-layers-triple-outline
-          h3 搭載機能
+          h3 {{ $t('about.features') }}
         .skills-grid
           .skill-box(
             v-for="feature in templateInfo.features"
@@ -71,7 +71,7 @@
       .content-card
         .card-header
           v-icon(color="primary") mdi-wrench-outline
-          h3 使用ライブラリ & バージョン
+          h3 {{ $t('about.libraries') }}
         v-list.tech-list(lines="two")
           v-list-item(
             v-for="tech in templateInfo.techStack"
@@ -90,9 +90,9 @@
       .content-card
         .card-header
           v-icon(color="primary") mdi-account-group-outline
-          h3 製作者一覧
+          h3 {{ $t('about.creators') }}
         p.text-body-2.text-medium-emphasis.mb-4
-          | Castify は、以下のクリエイター・エンジニアによって企画・開発・運営されています。
+          | {{ $t('about.creatorsDesc') }}
 
         v-row
           v-col(
@@ -122,11 +122,11 @@
                 :href="creator.url"
                 target="_blank"
                 rel="noopener noreferrer"
-              ) プロフィールを見る
+              ) {{ $t('about.viewProfile') }}
 </template>
 
 <script lang="ts">
-import { TEMPLATE_INFO } from '@/data/profile'
+import { getTemplateInfo } from '@/data/profile'
 
 export default {
   name: 'AboutView',
@@ -138,9 +138,14 @@ export default {
   },
   data() {
     return {
-      templateInfo: TEMPLATE_INFO,
       currentTab: this.initialTab,
     }
+  },
+  computed: {
+    /** 表示言語に合わせた About 情報 */
+    templateInfo() {
+      return getTemplateInfo(this.$i18n.locale)
+    },
   },
 }
 </script>

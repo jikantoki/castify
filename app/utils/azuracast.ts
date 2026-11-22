@@ -3,6 +3,7 @@ import type {
   AzuraCastStation,
   ChannelItem,
 } from '@/types/azuracast'
+import { tr } from '@/utils/i18n'
 
 /**
  * ユーザーが入力したドメイン文字列を正規化する
@@ -203,12 +204,16 @@ export async function fetchNowPlayingApi(
   })
 
   if (!response.ok) {
-    throw new Error(`APIリクエスト失敗: ${response.status} ${response.statusText}`)
+    const error = new Error(
+      tr('azuracast.requestFailed', { status: response.status, statusText: response.statusText }),
+    )
+    error.name = 'AzuraCastApiError'
+    throw error
   }
 
   const data = (await response.json()) as AzuraCastNowPlaying[]
   if (!Array.isArray(data)) {
-    throw new Error('予期しないデータ構造です（配列ではありません）')
+    throw new Error(tr('azuracast.invalidData'))
   }
 
   return data.map((np) => sanitizeNowPlaying(np, normDomain))
@@ -231,7 +236,11 @@ export async function fetchSingleStationNowPlaying(
   })
 
   if (!response.ok) {
-    throw new Error(`APIリクエスト失敗: ${response.status} ${response.statusText}`)
+    const error = new Error(
+      tr('azuracast.requestFailed', { status: response.status, statusText: response.statusText }),
+    )
+    error.name = 'AzuraCastApiError'
+    throw error
   }
 
   const data = (await response.json()) as AzuraCastNowPlaying
