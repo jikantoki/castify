@@ -65,6 +65,17 @@ fn main() {
             show_main_window(app);
         }))
         .setup(|app| {
+            // ウィンドウのアプリ ID（Wayland の app_id / X11 の WM_CLASS）を .desktop ファイル名
+            // （Castify.desktop）と揃え、タイトルバーやタスクバーに Castify のアイコンが出るようにする。
+            // GTK の初期化で実行ファイル名（castify）に設定されるため、その後・ウィンドウ作成前に上書きする
+            #[cfg(target_os = "linux")]
+            glib::set_prgname(Some("Castify"));
+
+            // メインウィンドウ（tauri.conf.json の "create": false の設定）をここで作成
+            if let Some(config) = app.config().app.windows.iter().find(|w| w.label == "main") {
+                tauri::WebviewWindowBuilder::from_config(app.handle(), config)?.build()?;
+            }
+
             media::init(app.handle());
             Ok(())
         })

@@ -10,6 +10,10 @@
 # =============================================================================
 set -euo pipefail
 
+# 途中で質問を出さずに最後まで進める（Nuxt の匿名データ収集の確認・apt の設定確認など）
+export NUXT_TELEMETRY_DISABLED=1
+export DEBIAN_FRONTEND=noninteractive
+
 cd "$(dirname "$(readlink -f "$0")")"
 ROOT_DIR="$(pwd)"
 OUTPUT_DEB="$ROOT_DIR/dist/castify.deb"
@@ -46,7 +50,7 @@ done
 if [ "${#MISSING[@]}" -gt 0 ]; then
   info "ビルド用パッケージをインストールします: ${MISSING[*]}"
   sudo apt-get update
-  sudo apt-get install -y "${MISSING[@]}"
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${MISSING[@]}"
 fi
 
 # -----------------------------------------------------------------------------
