@@ -6,7 +6,7 @@
 #   sudo apt install ./dist/castify.deb → インストール（起動コマンド: castify）
 #
 # Web 版・Android 版のビルドには影響しません（Linux 版は src-tauri/ を使います）。
-# 足りないビルド用パッケージ・Rust は自動でインストールします（sudo のパスワードを聞かれます）。
+# 足りないビルド用パッケージ・Rust・Node.js は自動でインストールします（sudo のパスワードを聞かれます）。
 # =============================================================================
 set -euo pipefail
 
@@ -30,6 +30,7 @@ APT_PACKAGES=(
   curl
   wget
   file
+  xz-utils
   libssl-dev
   libwebkit2gtk-4.1-dev
   libxdo-dev
@@ -63,11 +64,62 @@ if ! command -v cargo >/dev/null 2>&1; then
 fi
 
 # -----------------------------------------------------------------------------
-# 3. Node.js / yarn
+# 3. Node.js（20 以上）/ yarn
+#    無い・古い場合は Node.js 公式の配布物（LTS）を ~/.local/share/castify-node に自動で入れる。
+#    sudo 不要・システムの Node.js には触れない（このビルドの中だけで使う）
 # -----------------------------------------------------------------------------
-command -v node >/dev/null 2>&1 || fail "Node.js が見つかりません。Node.js 20 以上をインストールしてください"
-NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
-[ "$NODE_MAJOR" -ge 20 ] || fail "Node.js 20 以上が必要です（現在: $(node -v)）"
+NODE_MIN_MAJOR=20
+NODE_DIST_URL="https://nodejs.org/dist/latest-v24.x"
+NODE_LOCAL_DIR="$HOME/.local/share/castify-node"
+
+# 前回このスクリプトで入れた Node.js があれば優先して使う
+[ -x "$NODE_LOCAL_DIR/bin/node" ] && export PATH="$NODE_LOCAL_DIR/bin:$PATH"
+
+node_major() {
+  if command -v node >/dev/null 2>&1; then
+    node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0
+  else
+    echo 0
+  fi
+}
+
+install_local_node() {
+  local arch tarball tmp_dir
+  case "$(uname -m)" in
+    x86_64) arch="x64" ;;
+    aarch64 | arm64) arch="arm64" ;;
+    *) fail "この CPU（$(uname -m)）向けの Node.js は自動インストールできません。Node.js ${NODE_MIN_MAJOR} 以上を手動でインストールしてください" ;;
+  esac
+
+  tmp_dir="$(mktemp -d)"
+  curl -fsSL "$NODE_DIST_URL/SHASUMS256.txt" -o "$tmp_dir/SHASUMS256.txt" \
+    || fail "Node.js の情報を取得できませんでした（ネット接続を確認してください）"
+  tarball="$(awk -v suffix="-linux-${arch}.tar.xz" 'substr($2, length($2) - length(suffix) + 1) == suffix { print $2; exit }' "$tmp_dir/SHASUMS256.txt")"
+  [ -n "$tarball" ] || fail "Node.js のダウンロードファイルが見つかりませんでした"
+
+  info "Node.js をインストールします: ${tarball%.tar.xz} → $NODE_LOCAL_DIR"
+  curl -fL --progress-bar "$NODE_DIST_URL/$tarball" -o "$tmp_dir/$tarball" \
+    || fail "Node.js をダウンロードできませんでした"
+  (cd "$tmp_dir" && grep " ${tarball}\$" SHASUMS256.txt | sha256sum -c --status) \
+    || fail "ダウンロードした Node.js のチェックサムが一致しません"
+
+  rm -rf "$NODE_LOCAL_DIR"
+  mkdir -p "$NODE_LOCAL_DIR"
+  tar -xJf "$tmp_dir/$tarball" -C "$NODE_LOCAL_DIR" --strip-components=1
+  rm -rf "$tmp_dir"
+
+  export PATH="$NODE_LOCAL_DIR/bin:$PATH"
+  hash -r
+}
+
+# Node.js が無い・古い、または yarn も npx も無い場合に自動インストール
+if [ "$(node_major)" -lt "$NODE_MIN_MAJOR" ] \
+  || { ! command -v yarn >/dev/null 2>&1 && ! command -v npx >/dev/null 2>&1; }; then
+  install_local_node
+fi
+[ "$(node_major)" -ge "$NODE_MIN_MAJOR" ] \
+  || fail "Node.js ${NODE_MIN_MAJOR} 以上を用意できませんでした（現在: $(node -v 2>/dev/null || echo なし)）"
+info "Node.js $(node -v) を使用します"
 
 if command -v yarn >/dev/null 2>&1; then
   YARN=(yarn)
