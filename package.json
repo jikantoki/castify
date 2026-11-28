@@ -46,6 +46,7 @@
     "@capacitor/cli": "^8.1.0",
     "@nuxt/eslint": "^1.15.1",
     "@pinia-plugin-persistedstate/nuxt": "^1.2.1",
+    "@tauri-apps/cli": "^2",
     "@types/qrcode": "^1.5.6",
     "nuxt": "^4.3.1",
     "pug": "^3.0.3",

@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Capacitor-8.x-119EFF?logo=capacitor&logoColor=white" alt="Capacitor 8">
   <img src="https://img.shields.io/badge/PWA-Enabled-5A0FC8?logo=pwa&logoColor=white" alt="PWA">
   <img src="https://img.shields.io/badge/AzuraCast-Compatible-FF5722?logo=rss&logoColor=white" alt="AzuraCast Compatible">
-  <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20iOS-brightgreen" alt="Platforms">
+  <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20iOS%20%7C%20Linux-brightgreen" alt="Platforms">
 </p>
 
 ---
@@ -50,8 +50,9 @@
    - [Android 実機・エミュレータでのデバッグ](#android-実機エミュレータでのデバッグ)
    - [Android 15 Edge-to-Edge 仕様](#android-15-edge-to-edge-仕様)
    - [ネイティブ再生 & Android Auto 対応](#ネイティブ再生--android-auto-対応)
-9. [クリエイター・運営情報](#クリエイター運営情報)
-10. [ライセンス](#ライセンス)
+9. [Linux 版 (Ubuntu 系 / .deb)](#linux-版-ubuntu-系--deb)
+10. [クリエイター・運営情報](#クリエイター運営情報)
+11. [ライセンス](#ライセンス)
 
 ---
 
@@ -245,7 +246,7 @@ yarn dev
 # SSR / Node 向けプロダクションビルド
 npm run build
 
-# Capacitor 用静的アセット生成 (dist / .output/public)
+# Capacitor 用静的アセット生成 (.output/public)
 npm run generate
 ```
 
@@ -304,6 +305,35 @@ Android アプリでは、音声の再生を WebView（HTMLAudioElement）では
 1. スマホの Android Auto 設定で「デベロッパー設定」を有効にし、「提供元不明のアプリ」を ON にします（Play ストア以外からインストールしたアプリを車に表示するため）。
 2. Android Auto のメニューから「ヘッドユニット サーバーを起動」を選びます。
 3. PC で `adb forward tcp:5277 tcp:5277` を実行し、Android SDK の `extras/google/auto/desktop-head-unit` を起動します。
+
+---
+
+## Linux 版 (Ubuntu 系 / .deb)
+
+Web 版と同じ画面を [Tauri 2](https://tauri.app/)（WebKitGTK）でデスクトップアプリとして包んだ Linux 版です。Web 版・Android 版の動作には影響しません（Linux 版でだけ有効になる処理は `isLinuxApp()` で分岐しています）。
+
+```bash
+# .deb を作成（足りないビルド用パッケージ・Rust は自動でインストールされます）
+./build.sh
+
+# インストール
+sudo apt install ./dist/castify.deb
+```
+
+インストール後はアプリメニューの「Castify」、または `castify` コマンドで起動できます。
+
+- **メディアコントロール (MPRIS)**: KDE Plasma / GNOME のメディアプレイヤー表示、キーボードのメディアキー、Bluetooth 機器のボタン、`playerctl` から再生・一時停止・前後のチャンネル切り替えができます（D-Bus 名 `org.mpris.MediaPlayer2.castify`）。曲名・アーティスト・アートワークも表示されます。
+- **表示言語**: 言語設定が「自動」のとき、OS の言語（`LANG` など）が日本語なら日本語、それ以外は英語で表示します。
+- **外部リンク**: OS の既定のブラウザで開きます。二重起動した場合は既存のウィンドウが前面に出ます。
+
+| ファイル | 役割 |
+| :--- | :--- |
+| `build.sh` | `nuxt generate` → `tauri build` で `dist/castify.deb` を作成 |
+| `src-tauri/` | Tauri（Rust）プロジェクト。`src/media.rs` が MPRIS、`tauri.conf.json` が deb の設定 |
+| `app/utils/linuxApp.ts` | JS 側のブリッジ |
+| `app/plugins/linux-app.client.ts` | 外部リンクの処理など Linux 版専用の調整 |
+
+> `dist/` は Linux 版 .deb の出力先です。Capacitor は `.output/public` を直接参照します。
 
 ---
 

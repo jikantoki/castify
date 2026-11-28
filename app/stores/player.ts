@@ -15,6 +15,12 @@ import {
   toNativeChannel,
 } from '@/utils/nativePlayer'
 import type { NativePlayerState } from '@/utils/nativePlayer'
+import {
+  initLinuxMediaControls,
+  isLinuxApp,
+  setLinuxMediaMetadata,
+  setLinuxMediaPlaybackState,
+} from '@/utils/linuxApp'
 import { useStationsStore } from '@/stores/stations'
 
 let globalAudio: HTMLAudioElement | null = null
@@ -549,6 +555,20 @@ export const usePlayerStore = defineStore('player', {
     setupMediaSessionActionHandlers() {
       // Android ではネイティブ側（Media3）が通知・ロック画面・Android Auto を担当する
       if (useNativePlayer()) return
+      // Linux 版（Tauri）では MPRIS（src-tauri/src/media.rs）がメディアコントロールを担当する
+      if (isLinuxApp()) {
+        initLinuxMediaControls({
+          play: () => {
+            if (!this.isPlaying) this.togglePlay()
+          },
+          pause: () => this.pause(),
+          toggle: () => this.togglePlay(),
+          next: () => this.nextChannel(),
+          previous: () => this.prevChannel(),
+          stop: () => this.stop(),
+        })
+        return
+      }
       // Web MediaSession
       if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
         try {
@@ -606,6 +626,13 @@ export const usePlayerStore = defineStore('player', {
       const album = this.currentAlbum || this.currentChannel?.station?.name || 'Castify Radio'
       const artworkUrl = this.currentArtwork
 
+      // Linux 版（Tauri）: MPRIS へ反映
+      if (isLinuxApp()) {
+        setLinuxMediaMetadata({ title, artist, album, artUrl: artworkUrl })
+        this.updateMediaSessionPlaybackState(this.isPlaying ? 'playing' : 'paused')
+        return
+      }
+
       const artworkList = [
         { src: artworkUrl, sizes: '96x96', type: 'image/jpeg' },
         { src: artworkUrl, sizes: '128x128', type: 'image/jpeg' },
@@ -651,6 +678,11 @@ export const usePlayerStore = defineStore('player', {
      */
     updateMediaSessionPlaybackState(state: 'playing' | 'paused' | 'none') {
       if (useNativePlayer()) return
+      // Linux 版（Tauri）: MPRIS へ反映
+      if (isLinuxApp()) {
+        setLinuxMediaPlaybackState(state)
+        return
+      }
       // Web MediaSession
       if (typeof window !== 'undefined' && 'mediaSession' in navigator) {
         try {

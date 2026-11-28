@@ -1,0 +1,3 @@
+# Rust / Tauri のビルド生成物
+/target/
+/gen/schemas

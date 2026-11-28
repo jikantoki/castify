@@ -3,7 +3,8 @@ import type { CapacitorConfig } from '@capacitor/cli'
 const config: CapacitorConfig = {
   appId: 'xyz.enoki.castify',
   appName: 'Castify',
-  webDir: 'dist',
+  // dist/ は Linux 版の .deb 出力先（build.sh）に使うため、nuxt generate の出力を直接参照する
+  webDir: '.output/public',
   plugins: {
     StatusBar: {
       overlaysWebView: false,

@@ -27,3 +27,5 @@ env.php
 /vendor
 
 android-keystore.keystore
+# Linux 版（Tauri）
+/src-tauri/target

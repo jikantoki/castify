@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Castify メインウィンドウの権限（イベント受信など Tauri の基本機能のみ）",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

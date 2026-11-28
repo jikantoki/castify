@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { Device } from '@capacitor/device'
+import { getLinuxOsLocale, isLinuxApp } from '@/utils/linuxApp'
 
 /** アプリが対応している言語 */
 export type AppLocale = 'ja' | 'en'
@@ -45,6 +46,11 @@ export function isCrawler(): boolean {
 
 /** ブラウザ / Android 端末の言語を取得 */
 export async function detectDeviceLocale(): Promise<AppLocale> {
+  // Linux 版（Tauri）: OS の言語設定（LANG など）に合わせる
+  if (isLinuxApp()) {
+    const osLocale = await getLinuxOsLocale()
+    if (osLocale) return toAppLocale(osLocale)
+  }
   if (Capacitor.isNativePlatform()) {
     try {
       const { value } = await Device.getLanguageCode()

@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Capacitor-8.x-119EFF?logo=capacitor&logoColor=white" alt="Capacitor 8">
   <img src="https://img.shields.io/badge/PWA-Enabled-5A0FC8?logo=pwa&logoColor=white" alt="PWA">
   <img src="https://img.shields.io/badge/AzuraCast-Compatible-FF5722?logo=rss&logoColor=white" alt="AzuraCast Compatible">
-  <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20iOS-brightgreen" alt="Platforms">
+  <img src="https://img.shields.io/badge/Platform-Web%20%7C%20Android%20%7C%20iOS%20%7C%20Linux-brightgreen" alt="Platforms">
   <img src="https://img.shields.io/badge/i18n-日本語%20%7C%20English-blue" alt="i18n">
 </p>
 
@@ -53,8 +53,9 @@
    - [Debugging on an Android device / emulator](#debugging-on-an-android-device--emulator)
    - [Android 15 Edge-to-Edge](#android-15-edge-to-edge)
    - [Native playback & Android Auto](#native-playback--android-auto)
-10. [Creators](#creators)
-11. [License](#license)
+10. [Linux (Ubuntu-based / .deb)](#linux-ubuntu-based--deb)
+11. [Creators](#creators)
+12. [License](#license)
 
 ---
 
@@ -283,7 +284,7 @@ Open `http://localhost:10000` in your browser to launch the app. Open `http://lo
 # Production build for SSR / Node
 npm run build
 
-# Generate static assets for Capacitor (dist / .output/public)
+# Generate static assets for Capacitor (.output/public)
 npm run generate
 ```
 
@@ -343,6 +344,28 @@ In the Android app, audio is played by the native **Media3 ExoPlayer** instead o
 1. In your phone's Android Auto settings, enable "Developer settings" and turn on "Unknown sources" (to show apps installed outside the Play Store in the car).
 2. Choose "Start head unit server" from the Android Auto menu.
 3. On your PC, run `adb forward tcp:5277 tcp:5277` and launch `extras/google/auto/desktop-head-unit` from the Android SDK.
+
+---
+
+## Linux (Ubuntu-based / .deb)
+
+The Linux version wraps the same UI as the web version in a desktop app using [Tauri 2](https://tauri.app/) (WebKitGTK). It does not affect the web or Android versions (Linux-only code paths are guarded by `isLinuxApp()`).
+
+```bash
+# Build the .deb (missing build packages and Rust are installed automatically)
+./build.sh
+
+# Install
+sudo apt install ./dist/castify.deb
+```
+
+After installing, launch "Castify" from the app menu or run `castify`.
+
+- **Media controls (MPRIS)**: play / pause / previous / next channel from the KDE Plasma or GNOME media player, keyboard media keys, Bluetooth device buttons and `playerctl` (D-Bus name `org.mpris.MediaPlayer2.castify`). Song title, artist and artwork are shown too.
+- **Display language**: when the language setting is "Auto", the UI is Japanese if the OS language (`LANG`, etc.) is Japanese, otherwise English.
+- **External links** open in the default browser. Launching a second instance brings the existing window to the front.
+
+> `dist/` is the output folder for the Linux .deb. Capacitor reads `.output/public` directly.
 
 ---
 
