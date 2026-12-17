@@ -24,7 +24,16 @@ import {
 import { useStationsStore } from '@/stores/stations'
 
 let globalAudio: HTMLAudioElement | null = null
+// キャッシュバスターを付けていない元のストリーム URL（再開時の再接続用）
+let baseStreamUrl = ''
+// 一時停止で意図的に切断した直後の error イベントを再生エラーとして扱わない
+let streamDisconnected = false
 let nativeBridgeInitialized = false
+
+/** ライブ端へ再接続させるためキャッシュバスターを付ける（元のクエリは保持する） */
+function withCacheBuster(url: string): string {
+  return url.includes('?') ? `${url}&_cb=${Date.now()}` : `${url}?_cb=${Date.now()}`
+}
 // アプリ側から再生を指示した直後は、切り替え前の状態通知が届くことがあるので無視する
 let pendingNativeChannelId: string | null = null
 let pendingNativeSince = 0
@@ -274,6 +283,7 @@ export const usePlayerStore = defineStore('player', {
       }
 
       audio.onerror = (e) => {
+        if (streamDisconnected) return
         console.error('オーディオ再生エラー:', e)
         this.isPlaying = false
         this.isLoading = false
@@ -355,14 +365,14 @@ export const usePlayerStore = defineStore('player', {
       }
 
       // キャッシュバスターを付与してライブストリームの最新バッファを取得
-      const cacheBustUrl = streamUrl.includes('?')
-        ? `${streamUrl}&_cb=${Date.now()}`
-        : `${streamUrl}?_cb=${Date.now()}`
+      const cacheBustUrl = withCacheBuster(streamUrl)
 
+      baseStreamUrl = streamUrl
       this.currentStreamUrl = cacheBustUrl
       if (!audio) return
 
       try {
+        streamDisconnected = false
         audio.src = cacheBustUrl
         audio.load()
         await audio.play()
@@ -417,6 +427,12 @@ export const usePlayerStore = defineStore('player', {
       const audio = getAudio()
       if (audio) {
         audio.pause()
+        // ライブ配信なので接続を切ってバッファを捨てる。掴んだままだと
+        // 一時停止中に古い音声が溜まり、再開時に数分遅れて流れてしまう。
+        // 再開時は resume() がキャッシュバスター付きで再接続する
+        streamDisconnected = true
+        audio.removeAttribute('src')
+        audio.load()
       }
       this.isPlaying = false
       this.updateMediaSessionPlaybackState('paused')
@@ -434,6 +450,9 @@ export const usePlayerStore = defineStore('player', {
           // ネイティブ側にキューが無い（サービスが再起動した等）場合は選び直して再生
           if (!state.channelId && this.currentChannel) {
             await this.playChannel(this.currentChannel, this.playQueue)
+          } else {
+            // 一時停止中に曲が進んでいるので、表示もサーバーの現在位置に合わせ直す
+            await this.refreshNowPlayingDetail()
           }
         } catch (err: any) {
           console.error('Native resume failed:', err)
@@ -451,15 +470,21 @@ export const usePlayerStore = defineStore('player', {
       this.isLoading = true
       try {
         // ライブストリームの場合、一時停止後に再開するときは最新ストリームへ再接続
-        if (this.currentStreamUrl) {
-          const base = this.currentStreamUrl.split('?')[0]
-          audio.src = `${base}?_cb=${Date.now()}`
+        // （元の URL にクエリがあっても落とさない）
+        const base = baseStreamUrl || this.currentStreamUrl
+        if (base) {
+          this.currentStreamUrl = withCacheBuster(base)
+          streamDisconnected = false
+          audio.src = this.currentStreamUrl
           audio.load()
         }
         await audio.play()
         this.isPlaying = true
         this.isLoading = false
         this.updateMediaSessionPlaybackState('playing')
+        // 一時停止中に曲が進んでいるので、表示もサーバーの現在位置に合わせ直す
+        await this.refreshNowPlayingDetail()
+        this.updateMediaSession()
       } catch (err: any) {
         console.error('Resume failed:', err)
         this.isLoading = false
@@ -481,7 +506,9 @@ export const usePlayerStore = defineStore('player', {
       const audio = getAudio()
       if (audio) {
         audio.pause()
-        audio.src = ''
+        streamDisconnected = true
+        audio.removeAttribute('src')
+        audio.load()
       }
       this.isPlaying = false
       this.isLoading = false

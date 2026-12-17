@@ -487,23 +487,74 @@ public class CastifyPlaybackService extends MediaLibraryService implements Chann
     /**
      * 一時停止から再開したとき、溜まった古いバッファではなく「今の放送」から再接続する。
      * （JS 版で再開時にキャッシュバスター付き URL へ付け替えていたのと同じ狙い）
+     *
+     * 注意: seekToDefaultPosition() では直らない。Icecast 等のプログレッシブ配信は
+     * シーク不可なので接続が張り直されず、一時停止中にサーバー側へ溜まった
+     * 数分前の音声がそのまま流れてしまう。同じキューを setMediaItems で張り直して
+     * prepare することで、チャンネルを変えて戻したときと同じくライブ端へ再接続する。
      */
     private static final class LivePlayer extends ForwardingPlayer {
         private static final long RECONNECT_AFTER_PAUSE_MS = 3_000;
         private long pausedAt;
+        private boolean reconnecting;
 
         LivePlayer(Player player) {
             super(player);
+            // 音声フォーカス喪失（電話等）のように play() / pause() を経由せず
+            // 止まって自動再開するケースも拾う
+            player.addListener(new Player.Listener() {
+                @Override
+                public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
+                    if (!playWhenReady) {
+                        if (pausedAt == 0 && !reconnecting) {
+                            pausedAt = SystemClock.elapsedRealtime();
+                        }
+                    } else if (pausedAt > 0) {
+                        boolean stale = SystemClock.elapsedRealtime() - pausedAt
+                                > RECONNECT_AFTER_PAUSE_MS;
+                        pausedAt = 0;
+                        // play() 経由の再開は play() 側で処理済み（pausedAt は消えている）ので、
+                        // ここに来るのはフォーカス回復などによる自動再開
+                        if (stale) reconnectToLiveEdge();
+                    }
+                }
+            });
+        }
+
+        /** 現在のキューと位置のままストリーム接続だけを張り直し、ライブ端から再生する */
+        private void reconnectToLiveEdge() {
+            Player p = getWrappedPlayer();
+            int count = p.getMediaItemCount();
+            if (count == 0) return;
+            if (p.getPlaybackState() == Player.STATE_IDLE) {
+                // 停止・エラー後は prepare するだけで新規接続になる
+                p.prepare();
+                return;
+            }
+            List<MediaItem> items = new ArrayList<>(count);
+            for (int i = 0; i < count; i++) {
+                items.add(p.getMediaItemAt(i));
+            }
+            int index = Math.max(0, Math.min(count - 1, p.getCurrentMediaItemIndex()));
+            reconnecting = true;
+            try {
+                p.setMediaItems(items, index, C.TIME_UNSET);
+                p.prepare();
+            } finally {
+                reconnecting = false;
+            }
         }
 
         @Override
         public void play() {
             Player p = getWrappedPlayer();
             if (pausedAt > 0
-                    && SystemClock.elapsedRealtime() - pausedAt > RECONNECT_AFTER_PAUSE_MS
-                    && p.getPlaybackState() != Player.STATE_IDLE
+                    && SystemClock.elapsedRealtime() - pausedAt > RECONNECT_AFTER_PAUSE_MS) {
+                reconnectToLiveEdge();
+            } else if (p.getPlaybackState() == Player.STATE_IDLE
                     && p.getMediaItemCount() > 0) {
-                p.seekToDefaultPosition();
+                // 停止・エラー後の通知ボタン等からの再開でも接続し直す
+                p.prepare();
             }
             pausedAt = 0;
             super.play();
@@ -511,7 +562,10 @@ public class CastifyPlaybackService extends MediaLibraryService implements Chann
 
         @Override
         public void pause() {
-            pausedAt = SystemClock.elapsedRealtime();
+            // 既に止まっている状態で pause が重なっても、最初に止まった時刻を保持する
+            if (pausedAt == 0) {
+                pausedAt = SystemClock.elapsedRealtime();
+            }
             super.pause();
         }
 
@@ -522,6 +576,26 @@ public class CastifyPlaybackService extends MediaLibraryService implements Chann
             } else {
                 pause();
             }
+        }
+
+        // チャンネル選択などでキューが差し替わったら新規接続になるので、
+        // 一時停止の経過時間は引き継がない
+        @Override
+        public void setMediaItems(List<MediaItem> mediaItems, int startIndex, long startPositionMs) {
+            pausedAt = 0;
+            super.setMediaItems(mediaItems, startIndex, startPositionMs);
+        }
+
+        @Override
+        public void setMediaItem(MediaItem mediaItem) {
+            pausedAt = 0;
+            super.setMediaItem(mediaItem);
+        }
+
+        @Override
+        public void setMediaItem(MediaItem mediaItem, long startPositionMs) {
+            pausedAt = 0;
+            super.setMediaItem(mediaItem, startPositionMs);
         }
     }
 }
