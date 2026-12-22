@@ -133,6 +133,12 @@ fi
 
 [ -f .env ] || warn ".env がありません。Android 版と同じ .env を置くと、ログイン等のサーバー連携も使えます"
 
+# yarn のキャッシュは一時フォルダに置き、終了時に消す
+# （root で実行すると /usr/local/share/.cache/yarn に 3GB 以上残り、OS のイメージが肥大化するため）
+YARN_CACHE_DIR="$(mktemp -d)"
+export YARN_CACHE_FOLDER="$YARN_CACHE_DIR"
+trap 'rm -rf "$YARN_CACHE_DIR"' EXIT
+
 info "依存パッケージをインストールしています"
 "${YARN[@]}" install --frozen-lockfile
 
