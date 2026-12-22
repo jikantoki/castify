@@ -9,7 +9,7 @@
     "dev": "nuxt dev --port 10000",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
+    "postinstall": "node scripts/setup-npmrc.mjs && nuxt prepare",
     "lint": "eslint .",
     "typecheck": "nuxt typecheck",
     "cap:sync": "nuxt generate && cap sync",

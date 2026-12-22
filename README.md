@@ -229,6 +229,8 @@ yarn install
 npm install
 ```
 
+> **Windows での注意（自動設定）**: yarn v1 が生成する `.bin` シムの都合で、Windows では `npx cap sync` などのローカル bin 解決が失敗することがあります。そのため `yarn install` / `npm install` の postinstall（`scripts/setup-npmrc.mjs`）が、Windows のときだけ `.npmrc` に `script-shell=pwsh.exe` を自動で書きます（PowerShell 7 が必要）。`.npmrc` は git 管理外で、Linux / Vercel では生成されません。手作業の設定は不要です。
+
 ### 2. 開発サーバーの起動
 
 ```bash
